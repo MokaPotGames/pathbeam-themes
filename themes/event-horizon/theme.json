@@ -27,6 +27,16 @@
     "pictureDim": 30,
     "pictureBlur": 0
   },
+  "quickActions": {
+    "picture": "searchWindow",
+    "pictureDim": 30,
+    "pictureBlur": 0
+  },
+  "folderMenu": {
+    "picture": "searchWindow",
+    "pictureDim": 30,
+    "pictureBlur": 0
+  },
   "results": {
     "icons": true,
     "paths": true,

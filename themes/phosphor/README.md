@@ -8,4 +8,4 @@ A green terminal: Cascadia Mono, no icons, sharp corners, compact rows.
 
 **[Download Phosphor](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Terminal](../../categories/terminal.md) · [Retro](../../categories/retro.md) · Added 2026-12-07
+By Pathbeam · [Dark](../../categories/dark.md) · [Terminal](../../categories/terminal.md) · [Retro](../../categories/retro.md) · [Animated](../../categories/animated.md) · Added 2026-12-07

@@ -21,7 +21,11 @@ SHADOWS = ['soft', 'strong']
 SELECTION = ['filled', 'outline', 'bar']
 PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/bmp': b'BM'}
 MAX_PICTURE = 10 * 1024 * 1024
-MAX_FILE = 16 * 1024 * 1024
+MAX_VIDEO = 12 * 1024 * 1024
+MAX_FILE = 64 * 1024 * 1024
+# Quick actions and the folder menu can have pictures of their own, or the search window's.
+OTHER_WINDOWS = ['quickActions', 'folderMenu']
+SAME_AS_SEARCH = 'searchWindow'
 # The styles a theme can be tagged with: tools/pages.py lists them in this order.
 STYLES = ['minimal', 'retro', 'neon', 'nature', 'space', 'cozy', 'terminal', 'seasonal']
 ID = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
@@ -61,6 +65,41 @@ def number(problems, where, value, low, high, step=1):
 def choice(problems, where, value, choices):
     if not isinstance(value, str) or value.lower() not in choices:
         problems.append(f'{where} must be one of {", ".join(choices)}')
+
+
+def check_picture(problems, where, part, window, shared=False):
+    """A window's picture: inside the file, a PNG, JPEG, GIF or BMP up to 10 MB, or an MP4 video up to 12 MB."""
+    number(problems, f'{where}: {part}."pictureDim"', window.get('pictureDim'), 0, 90)
+    number(problems, f'{where}: {part}."pictureBlur"', window.get('pictureBlur'), 0, 40)
+    picture = window.get('picture', '')
+    if not isinstance(picture, str):
+        problems.append(f'{where}: {part}."picture" must be text')
+        return
+    if not picture or (shared and picture == SAME_AS_SEARCH):
+        return
+    match = re.match(r'^data:([a-z0-9/]+);base64,(.*)$', picture, re.S)
+    if not match:
+        problems.append(f'{where}: {part}."picture" must be inside the file (Pathbeam\'s Export does this)')
+        return
+    kind = match.group(1)
+    if kind not in PICTURE_TYPES and kind != 'video/mp4':
+        problems.append(f'{where}: {part}\'s picture must be PNG, JPEG, GIF or BMP, or an MP4 video')
+        return
+    try:
+        data = base64.b64decode(match.group(2), validate=True)
+    except binascii.Error:
+        problems.append(f'{where}: {part}\'s picture isn\'t readable')
+        return
+    if kind == 'video/mp4':
+        if data[4:8] != b'ftyp':
+            problems.append(f'{where}: {part}\'s video isn\'t an MP4')
+        if len(data) > MAX_VIDEO:
+            problems.append(f'{where}: {part}\'s video is over 12 MB')
+    else:
+        if not data.startswith(PICTURE_TYPES[kind]):
+            problems.append(f'{where}: {part}\'s picture isn\'t the type it says ({kind})')
+        if len(data) > MAX_PICTURE:
+            problems.append(f'{where}: {part}\'s picture is over 10 MB')
 
 
 def check_theme(folder, problems):
@@ -106,7 +145,7 @@ def check_theme(folder, problems):
         return
     path = os.path.join(folder, 'theme.json')
     if os.path.getsize(path) > MAX_FILE:
-        problems.append(f'{here}/theme.json is over 16 MB; Pathbeam won\'t read it')
+        problems.append(f'{here}/theme.json is over 64 MB; Pathbeam won\'t read it')
         return
     theme = read_json(path, problems)
     if theme is None:
@@ -141,27 +180,19 @@ def check_theme(folder, problems):
             problems.append(f'{where}: searchWindow."border" must be a colour such as #RRGGBB, or "" for the theme\'s own')
         number(problems, f'{where}: searchWindow."borderThickness"', window.get('borderThickness'), 0, 6, 0.5)
         choice(problems, f'{where}: searchWindow."shadow"', window.get('shadow'), SHADOWS)
-        number(problems, f'{where}: searchWindow."pictureDim"', window.get('pictureDim'), 0, 90)
-        number(problems, f'{where}: searchWindow."pictureBlur"', window.get('pictureBlur'), 0, 40)
-        picture = window.get('picture', '')
-        if not isinstance(picture, str):
-            problems.append(f'{where}: searchWindow."picture" must be text')
-        elif picture:
-            match = re.match(r'^data:([a-z/]+);base64,(.*)$', picture, re.S)
-            if not match:
-                problems.append(f'{where}: searchWindow."picture" must be inside the file (Pathbeam\'s Export does this)')
-            elif match.group(1) not in PICTURE_TYPES:
-                problems.append(f'{where}: the picture must be PNG, JPEG, GIF or BMP')
-            else:
-                try:
-                    data = base64.b64decode(match.group(2), validate=True)
-                except binascii.Error:
-                    problems.append(f'{where}: the picture isn\'t readable')
-                else:
-                    if not data.startswith(PICTURE_TYPES[match.group(1)]):
-                        problems.append(f'{where}: the picture isn\'t the type it says ({match.group(1)})')
-                    if len(data) > MAX_PICTURE:
-                        problems.append(f'{where}: the picture is over 10 MB')
+        check_picture(problems, where, 'searchWindow', window)
+    for part in OTHER_WINDOWS:
+        if part not in theme:
+            continue
+        if not isinstance(theme[part], dict):
+            problems.append(f'{where}: "{part}" must be an object with "picture", "pictureDim" and "pictureBlur"')
+        else:
+            check_picture(problems, where, part, theme[part], shared=True)
+            if set(theme[part]) - {'picture', 'pictureDim', 'pictureBlur'}:
+                problems.append(f'{where}: "{part}" has only "picture", "pictureDim" and "pictureBlur"')
+    # Its name comes from info.json: the download is given it.
+    if 'name' in theme and (not isinstance(theme['name'], str) or len(theme['name']) > 60):
+        problems.append(f'{where}: "name" must be text of up to 60 characters')
     results = theme.get('results')
     if not isinstance(results, dict):
         problems.append(f'{where}: "results" is missing')
@@ -170,7 +201,7 @@ def check_theme(folder, problems):
             if not isinstance(results.get(key), bool):
                 problems.append(f'{where}: results."{key}" must be true or false')
         choice(problems, f'{where}: results."selection"', results.get('selection'), SELECTION)
-    known = {'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'results'}
+    known = {'name', 'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'results'} | set(OTHER_WINDOWS)
     if set(theme) - known:
         problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
 
@@ -206,11 +237,16 @@ def main(args):
         out = os.path.join(ROOT, args[args.index('--build') + 1])
         os.makedirs(out, exist_ok=True)
         for folder in folders:
-            with open(os.path.join(folder, 'theme.json'), 'rb') as f:
-                data = f.read()
-            with open(os.path.join(out, os.path.basename(folder) + '.pathbeam-theme.json'), 'wb') as f:
-                f.write(data)
-        print(f'built {len(folders)} download(s) in {os.path.relpath(out, ROOT)}')
+            # The download carries the theme's name first, so Pathbeam's My themes lists it by name.
+            with open(os.path.join(folder, 'theme.json'), encoding='utf-8') as f:
+                theme = json.load(f)
+            with open(os.path.join(folder, 'info.json'), encoding='utf-8') as f:
+                name = json.load(f)['name']
+            theme = {'name': name, **{k: v for k, v in theme.items() if k != 'name'}}
+            with open(os.path.join(out, os.path.basename(folder) + '.pathbeam-theme.json'), 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(theme, f, indent=2, ensure_ascii=False)
+                f.write('\n')
+        print(f'built {len(folders)} download(s) in {out}')
     return 0
 
 

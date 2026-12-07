@@ -32,7 +32,7 @@ def added(theme_id):
 
 def animated(theme):
     pictures = [theme.get('searchWindow', {}).get('picture', '')]
-    pictures += [theme.get(part, {}).get('picture', '') for part in ('quickSearch', 'folderMenu')]
+    pictures += [theme.get(part, {}).get('picture', '') for part in ('quickActions', 'folderMenu')]
     return any(isinstance(p, str) and p.startswith('data:video/') for p in pictures)
 
 
@@ -109,7 +109,7 @@ Community themes for [Pathbeam](https://pathbeam.app), the search bar for Window
 
 ## Use a theme
 
-1. Download a theme. It's one `.pathbeam-theme.json` file, pictures included.
+1. Download a theme. It's one `.pathbeam-theme.json` file, pictures and videos included.
 2. In Pathbeam, open **Settings → Appearance → Custom** and choose **Import**.
 
 Custom themes need [Pathbeam Pro](https://pathbeam.app/pro/). Pathbeam itself is at [MokaPotGames/Pathbeam](https://github.com/MokaPotGames/Pathbeam).

@@ -8,4 +8,4 @@ Cyan, Cascadia Code and bar selection over a rainy neon city.
 
 **[Download Neon Rain](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/neon-rain.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Neon](../../categories/neon.md) · Added 2026-12-07
+By Pathbeam · [Dark](../../categories/dark.md) · [Neon](../../categories/neon.md) · [Animated](../../categories/animated.md) · Added 2026-12-07

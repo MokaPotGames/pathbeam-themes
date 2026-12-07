@@ -2,7 +2,7 @@
 
 [← Pathbeam themes](../README.md)
 
-**By style:** [Minimal](../categories/minimal.md) (1) · [Retro](../categories/retro.md) (3) · [Neon](../categories/neon.md) (2) · [Nature](../categories/nature.md) (2) · [Space](../categories/space.md) (2) · [Cozy](../categories/cozy.md) (2) · [Terminal](../categories/terminal.md) (1)
+**By style:** [Minimal](../categories/minimal.md) (1) · [Retro](../categories/retro.md) (3) · [Neon](../categories/neon.md) (2) · [Nature](../categories/nature.md) (2) · [Space](../categories/space.md) (2) · [Cozy](../categories/cozy.md) (2) · [Terminal](../categories/terminal.md) (1) · [Animated](../categories/animated.md) (6)
 
 **By shading:** [Dark](../categories/dark.md) (6) · [Light](../categories/light.md) (2)
 
@@ -10,7 +10,7 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/phosphor"><img src="../themes/phosphor/screenshot.png" width="100%" alt="Phosphor"></a><br><b><a href="../themes/phosphor">Phosphor</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/phosphor"><img src="../themes/phosphor/screenshot.png" width="100%" alt="Phosphor"></a><br><b><a href="../themes/phosphor">Phosphor</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json">Download</a></td>
 <td width="33%"></td>
 <td width="33%"></td>
 </tr>

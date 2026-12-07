@@ -8,4 +8,4 @@ Mint on deep teal, pill corners, roomy rows and a wide window under the northern
 
 **[Download Aurora](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Nature](../../categories/nature.md) · [Space](../../categories/space.md) · Added 2026-12-07
+By Pathbeam · [Dark](../../categories/dark.md) · [Nature](../../categories/nature.md) · [Space](../../categories/space.md) · [Animated](../../categories/animated.md) · Added 2026-12-07
