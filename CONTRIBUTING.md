@@ -5,7 +5,7 @@ Anyone with Pathbeam Pro can make a theme. To share yours here:
 1. **Make it.** In Pathbeam, open **Settings → Appearance → Custom** and set it up: colours, font, corners, spacing, the search window, a picture or MP4 video behind it (and behind quick actions and the folder menu, if you like), and how results look.
 2. **Export it.** Choose **Export**. The file it saves has everything in it, pictures and videos included.
 3. **Take a screenshot** of Pathbeam's search window with something typed in it, so people can see the theme in use. Crop it to the window, as a PNG.
-4. **Add a folder** named after your theme, in lowercase with hyphens (`themes/midnight-garden`), holding exactly three files:
+4. **Add a folder** named after your theme, in lowercase with hyphens (`themes/midnight-garden`), holding these three files:
    - `theme.json`: the exported file, unchanged;
    - `screenshot.png`: your screenshot, at least 600×300 and under 2 MB;
    - `info.json`: your theme's name, your GitHub username, one sentence about it, and one or two styles from `minimal`, `retro`, `neon`, `nature`, `space`, `cozy`, `terminal` and `seasonal`:
@@ -20,6 +20,8 @@ Anyone with Pathbeam Pro can make a theme. To share yours here:
      ```
 
      Light or dark, and animated, are worked out from the theme itself.
+
+   A theme with a video can add a fourth, `preview.webp`: a short recording of the search window as it moves, which the gallery shows in place of the screenshot. See "Moving previews" below.
 5. **Open a pull request** with that folder, and tick the boxes in its description. Don't edit `README.md` or the pages in `categories`: they're made from the themes once yours is added.
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
@@ -42,12 +44,22 @@ Every theme, and every version of it, stays in this repository for good, and eve
 
 The check notes anything over these sizes, without failing.
 
+## Moving previews
+
+For a theme with a video, a moving preview shows it off far better than a screenshot. Record Pathbeam's search window with something typed in it (Windows' Snipping Tool records video), as long as your loop, then make an animated WebP 760 pixels wide, under 1.5 MB:
+
+```
+ffmpeg -i recording.mp4 -vf "fps=20,scale=760:-2" -c:v libwebp_anim -q:v 70 -loop 0 -an preview.webp
+```
+
+Crop the recording to the window first. If it's too big, lower `-q:v` or the frame rate. The check accepts up to 2 MB.
+
 ## What's checked
 
 A check runs on every pull request. It makes sure the theme is one Pathbeam reads exactly as you made it:
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB, inside the file (the whole file under 64 MB);
-- the screenshot and `info.json` are there.
+- the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 2 MB, for a theme with a video.
 
 It also notes anything bigger than "Keep it small" suggests. Notes don't stop a theme being added.
 

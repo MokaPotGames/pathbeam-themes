@@ -4,7 +4,7 @@
 
 Mint on deep teal, pill corners, roomy rows and a wide window under the northern lights.
 
-<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Aurora theme">
+<img src="preview.webp" width="760" alt="Pathbeam's search window in the Aurora theme">
 
 **[Download Aurora](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json)** (1.2 MB), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 

@@ -51,6 +51,8 @@ def load():
             'tags': [t for t in info.get('tags', []) if t in STYLES] + (['animated'] if animated(theme) else []),
             'shading': theme.get('shading', 'light'), 'added': added(theme_id),
             'size': os.path.getsize(os.path.join(folder, 'theme.json')),
+            # An animated theme's moving screenshot, when it has one.
+            'image': 'preview.webp' if os.path.exists(os.path.join(folder, 'preview.webp')) else 'screenshot.png',
         })
     # Newest first, then by name.
     themes.sort(key=lambda t: t['name'].lower())
@@ -78,7 +80,7 @@ def grid(themes, up):
             folder = f'{up}themes/{t["id"]}'
             cells.append(
                 f'<td width="{100 // COLUMNS}%" valign="top">'
-                f'<a href="{folder}"><img src="{folder}/screenshot.png" width="100%" alt="{t["name"]}"></a><br>'
+                f'<a href="{folder}"><img src="{folder}/{t["image"]}" width="100%" alt="{t["name"]}"></a><br>'
                 f'<b><a href="{folder}">{t["name"]}</a></b><br>'
                 f'<sub>by {t["author"]} · {t["shading"].capitalize()}{" · Animated" if "animated" in t["tags"] else ""}</sub><br>'
                 f'<a href="{DOWNLOAD.format(t["id"])}">Download</a> <sub>{size(t["size"])}</sub></td>')
@@ -155,7 +157,7 @@ def theme_page(t):
 
 {t["description"]}
 
-<img src="screenshot.png" width="760" alt="Pathbeam's search window in the {t["name"]} theme">
+<img src="{t["image"]}" width="760" alt="Pathbeam's search window in the {t["name"]} theme">
 
 **[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 

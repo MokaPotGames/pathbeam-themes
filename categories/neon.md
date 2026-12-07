@@ -10,8 +10,8 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/neon-rain"><img src="../themes/neon-rain/screenshot.png" width="100%" alt="Neon Rain"></a><br><b><a href="../themes/neon-rain">Neon Rain</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/neon-rain.pathbeam-theme.json">Download</a> <sub>4.6 MB</sub></td>
-<td width="33%" valign="top"><a href="../themes/outrun"><img src="../themes/outrun/screenshot.png" width="100%" alt="Outrun"></a><br><b><a href="../themes/outrun">Outrun</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/outrun.pathbeam-theme.json">Download</a> <sub>1.2 MB</sub></td>
+<td width="33%" valign="top"><a href="../themes/neon-rain"><img src="../themes/neon-rain/preview.webp" width="100%" alt="Neon Rain"></a><br><b><a href="../themes/neon-rain">Neon Rain</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/neon-rain.pathbeam-theme.json">Download</a> <sub>4.6 MB</sub></td>
+<td width="33%" valign="top"><a href="../themes/outrun"><img src="../themes/outrun/preview.webp" width="100%" alt="Outrun"></a><br><b><a href="../themes/outrun">Outrun</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/outrun.pathbeam-theme.json">Download</a> <sub>1.2 MB</sub></td>
 <td width="33%"></td>
 </tr>
 </table>

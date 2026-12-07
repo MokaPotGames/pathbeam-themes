@@ -4,7 +4,7 @@
 
 Light pink, pill corners and roomy rows under cherry blossom.
 
-<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Sakura theme">
+<img src="preview.webp" width="760" alt="Pathbeam's search window in the Sakura theme">
 
 **[Download Sakura](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/sakura.pathbeam-theme.json)** (1.0 MB), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 

@@ -31,6 +31,8 @@ SMALL_VIDEO = 4 * 1024 * 1024
 SMALL_PICTURE = 1024 * 1024
 SMALL_VIDEO_SIZE = (1280, 720)
 SMALL_VIDEO_SECONDS = 30
+MAX_PREVIEW = 2 * 1024 * 1024
+SMALL_PREVIEW = 1536 * 1024
 NOTES = []
 # Quick actions and the folder menu can have pictures of their own, or the search window's.
 OTHER_WINDOWS = ['quickActions', 'folderMenu']
@@ -122,6 +124,27 @@ def check_picture(problems, where, part, window, shared=False):
             NOTES.append(f'{where}: {part}\'s picture is {megabytes(len(data))}; a JPEG about 1920 pixels wide is usually under 1 MB')
 
 
+def check_preview(path, here, problems):
+    """An animated WebP of the search window, at least 600 pixels wide and under 2 MB."""
+    with open(path, 'rb') as f:
+        data = f.read(MAX_PREVIEW + 1)
+    where = f'{here}/preview.webp'
+    if len(data) < 30 or data[:4] != b'RIFF' or data[8:12] != b'WEBP':
+        problems.append(f'{where} is not a WebP')
+        return
+    # VP8X: the extended header, which an animation has, with its flags and canvas size.
+    if data[12:16] != b'VP8X' or not data[20] & 0x02:
+        problems.append(f'{where} doesn\'t move; save it as an animated WebP, or leave it out and the screenshot is shown')
+        return
+    width = 1 + int.from_bytes(data[24:27], 'little')
+    if width < 600:
+        problems.append(f'{where} is {width} pixels wide; make it at least 600 (760 is what the gallery shows)')
+    if len(data) > MAX_PREVIEW:
+        problems.append(f'{where} is over 2 MB; see "Keep it small"')
+    elif len(data) > SMALL_PREVIEW:
+        NOTES.append(f'{where} is {megabytes(len(data))}; under 1.5 MB is easier to approve (see "Keep it small")')
+
+
 def megabytes(size):
     return f'{size / 1024 / 1024:.1f} MB'
 
@@ -183,10 +206,12 @@ def check_theme(folder, problems):
     for needed in ('theme.json', 'info.json', 'screenshot.png'):
         if needed not in files:
             problems.append(f'{here}: {needed} is missing')
-    # README.md is the theme's page, which tools/pages.py writes.
-    extra = files - {'theme.json', 'info.json', 'screenshot.png', 'README.md'}
+    # README.md is the theme's page, which tools/pages.py writes. preview.webp is an animated theme's moving screenshot.
+    extra = files - {'theme.json', 'info.json', 'screenshot.png', 'preview.webp', 'README.md'}
     if extra:
-        problems.append(f'{here}: only theme.json, info.json and screenshot.png belong here, not {", ".join(sorted(extra))}')
+        problems.append(f'{here}: only theme.json, info.json, screenshot.png and preview.webp belong here, not {", ".join(sorted(extra))}')
+    if 'preview.webp' in files:
+        check_preview(os.path.join(folder, 'preview.webp'), here, problems)
 
     if 'info.json' in files and (info := read_json(os.path.join(folder, 'info.json'), problems)) is not None:
         for key, limit in (('name', 40), ('author', 39), ('description', 140)):
@@ -278,6 +303,9 @@ def check_theme(folder, problems):
     known = {'name', 'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'results'} | set(OTHER_WINDOWS)
     if set(theme) - known:
         problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
+    pictures = [theme.get(part, {}).get('picture') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
+    if 'preview.webp' in files and not any(isinstance(p, str) and p.startswith('data:video/') for p in pictures):
+        problems.append(f'{here}/preview.webp: only themes with a video have a moving preview; screenshot.png shows this one')
 
 
 def check_commits(span, problems):

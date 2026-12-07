@@ -4,7 +4,7 @@
 
 A green terminal: Cascadia Mono, no icons, sharp corners, compact rows.
 
-<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Phosphor theme">
+<img src="preview.webp" width="760" alt="Pathbeam's search window in the Phosphor theme">
 
 **[Download Phosphor](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json)** (4.1 MB), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
