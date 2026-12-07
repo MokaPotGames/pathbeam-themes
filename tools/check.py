@@ -1,0 +1,212 @@
+"""Checks every theme in themes/ against what Pathbeam accepts, and optionally builds the downloads.
+
+Pathbeam quietly brings out-of-range values into range when it imports a theme; this check refuses
+them instead, so a theme looks in Pathbeam exactly as its author made it.
+
+  python tools/check.py                    # check every theme
+  python tools/check.py --build dist       # check, then write dist/<id>.pathbeam-theme.json
+  python tools/check.py --commits A..B     # also refuse commits that name an AI assistant
+
+Needs only Python 3.9 or later.
+"""
+import base64, binascii, json, os, re, struct, subprocess, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+THEMES = os.path.join(ROOT, 'themes')
+
+COLORS = ['background', 'backgroundBlend', 'text', 'secondaryText', 'accent', 'buttons', 'buttonText', 'selection', 'selectedText']
+CORNERS = ['sharp', 'slight', 'standard', 'round', 'pill']
+SPACING = ['compact', 'standard', 'roomy']
+SHADOWS = ['soft', 'strong']
+SELECTION = ['filled', 'outline', 'bar']
+PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/bmp': b'BM'}
+MAX_PICTURE = 10 * 1024 * 1024
+MAX_FILE = 16 * 1024 * 1024
+ID = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
+COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
+AI = re.compile(r'claude|anthropic|codex|openai|chatgpt|\bgpt-?[0-9]|copilot|gemini', re.I)
+TRAILER = re.compile(r'^\s*co-authored-by:|generated (with|by)|\U0001F916', re.I | re.M)
+
+
+def no_repeats(pairs):
+    seen = set()
+    for key, _ in pairs:
+        if key in seen:
+            raise ValueError(f'"{key}" is written twice')
+        seen.add(key)
+    return dict(pairs)
+
+
+def read_json(path, problems):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f, object_pairs_hook=no_repeats)
+    except (ValueError, UnicodeDecodeError) as e:
+        where = os.path.relpath(path, ROOT).replace(os.sep, '/')
+        problems.append(f'{where}: not valid JSON ({e})')
+        return None
+
+
+def number(problems, where, value, low, high, step=1):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        problems.append(f'{where} must be a number from {low} to {high}')
+    elif not low <= value <= high:
+        problems.append(f'{where} is {value}; it must be from {low} to {high}')
+    elif abs(value / step - round(value / step)) > 1e-9:
+        problems.append(f'{where} is {value}; it must be a multiple of {step}')
+
+
+def choice(problems, where, value, choices):
+    if not isinstance(value, str) or value.lower() not in choices:
+        problems.append(f'{where} must be one of {", ".join(choices)}')
+
+
+def check_theme(folder, problems):
+    name = os.path.basename(folder)
+    here = f'themes/{name}'
+    if not ID.match(name):
+        problems.append(f'{here}: the folder name must be lowercase letters, digits and hyphens')
+    files = set(os.listdir(folder))
+    for needed in ('theme.json', 'info.json', 'screenshot.png'):
+        if needed not in files:
+            problems.append(f'{here}: {needed} is missing')
+    extra = files - {'theme.json', 'info.json', 'screenshot.png'}
+    if extra:
+        problems.append(f'{here}: only theme.json, info.json and screenshot.png belong here, not {", ".join(sorted(extra))}')
+
+    if 'info.json' in files and (info := read_json(os.path.join(folder, 'info.json'), problems)) is not None:
+        for key, limit in (('name', 40), ('author', 39), ('description', 140)):
+            value = info.get(key) if isinstance(info, dict) else None
+            if not isinstance(value, str) or not value.strip():
+                problems.append(f'{here}/info.json: "{key}" is missing')
+            elif len(value) > limit:
+                problems.append(f'{here}/info.json: "{key}" is longer than {limit} characters')
+        if isinstance(info, dict) and set(info) - {'name', 'author', 'description'}:
+            problems.append(f'{here}/info.json: only "name", "author" and "description" belong here')
+
+    if 'screenshot.png' in files:
+        with open(os.path.join(folder, 'screenshot.png'), 'rb') as f:
+            head = f.read(24)
+        if head[:8] != b'\x89PNG\r\n\x1a\n':
+            problems.append(f'{here}/screenshot.png is not a PNG')
+        else:
+            width, height = struct.unpack('>II', head[16:24])
+            if width < 600 or height < 300:
+                problems.append(f'{here}/screenshot.png is {width}x{height}; show the whole search window, at least 600x300')
+        if os.path.getsize(os.path.join(folder, 'screenshot.png')) > 2 * 1024 * 1024:
+            problems.append(f'{here}/screenshot.png is over 2 MB')
+
+    if 'theme.json' not in files:
+        return
+    path = os.path.join(folder, 'theme.json')
+    if os.path.getsize(path) > MAX_FILE:
+        problems.append(f'{here}/theme.json is over 16 MB; Pathbeam won\'t read it')
+        return
+    theme = read_json(path, problems)
+    if theme is None:
+        return
+    where = f'{here}/theme.json'
+    if not isinstance(theme, dict):
+        problems.append(f'{where}: not a Pathbeam theme')
+        return
+    if theme.get('pathbeamTheme') != 1:
+        problems.append(f'{where}: "pathbeamTheme" must be 1 (export the theme from Pathbeam)')
+    choice(problems, f'{where}: "shading"', theme.get('shading'), ['light', 'dark'])
+    colors = theme.get('colors')
+    if not isinstance(colors, dict):
+        problems.append(f'{where}: "colors" is missing')
+    else:
+        for key in COLORS:
+            if not isinstance(colors.get(key), str) or not COLOR.match(colors[key]):
+                problems.append(f'{where}: colors."{key}" must be a colour such as #RRGGBB')
+    font = theme.get('font')
+    if not isinstance(font, dict) or not isinstance(font.get('family'), str) or not font['family'].strip():
+        problems.append(f'{where}: font."family" is missing')
+    else:
+        number(problems, f'{where}: font."size"', font.get('size'), 80, 150)
+    choice(problems, f'{where}: "corners"', theme.get('corners'), CORNERS)
+    choice(problems, f'{where}: "spacing"', theme.get('spacing'), SPACING)
+    window = theme.get('searchWindow')
+    if not isinstance(window, dict):
+        problems.append(f'{where}: "searchWindow" is missing')
+    else:
+        number(problems, f'{where}: searchWindow."width"', window.get('width'), 640, 1400)
+        if not isinstance(window.get('border'), str) or (window['border'] and not COLOR.match(window['border'])):
+            problems.append(f'{where}: searchWindow."border" must be a colour such as #RRGGBB, or "" for the theme\'s own')
+        number(problems, f'{where}: searchWindow."borderThickness"', window.get('borderThickness'), 0, 6, 0.5)
+        choice(problems, f'{where}: searchWindow."shadow"', window.get('shadow'), SHADOWS)
+        number(problems, f'{where}: searchWindow."pictureDim"', window.get('pictureDim'), 0, 90)
+        number(problems, f'{where}: searchWindow."pictureBlur"', window.get('pictureBlur'), 0, 40)
+        picture = window.get('picture', '')
+        if not isinstance(picture, str):
+            problems.append(f'{where}: searchWindow."picture" must be text')
+        elif picture:
+            match = re.match(r'^data:([a-z/]+);base64,(.*)$', picture, re.S)
+            if not match:
+                problems.append(f'{where}: searchWindow."picture" must be inside the file (Pathbeam\'s Export does this)')
+            elif match.group(1) not in PICTURE_TYPES:
+                problems.append(f'{where}: the picture must be PNG, JPEG, GIF or BMP')
+            else:
+                try:
+                    data = base64.b64decode(match.group(2), validate=True)
+                except binascii.Error:
+                    problems.append(f'{where}: the picture isn\'t readable')
+                else:
+                    if not data.startswith(PICTURE_TYPES[match.group(1)]):
+                        problems.append(f'{where}: the picture isn\'t the type it says ({match.group(1)})')
+                    if len(data) > MAX_PICTURE:
+                        problems.append(f'{where}: the picture is over 10 MB')
+    results = theme.get('results')
+    if not isinstance(results, dict):
+        problems.append(f'{where}: "results" is missing')
+    else:
+        for key in ('icons', 'paths'):
+            if not isinstance(results.get(key), bool):
+                problems.append(f'{where}: results."{key}" must be true or false')
+        choice(problems, f'{where}: results."selection"', results.get('selection'), SELECTION)
+    known = {'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'results'}
+    if set(theme) - known:
+        problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
+
+
+def check_commits(span, problems):
+    log = subprocess.run(['git', 'log', '--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01', span],
+                         cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
+    if log.returncode != 0:
+        problems.append(f'git log {span} failed: {log.stderr.strip()}')
+        return
+    for entry in filter(str.strip, log.stdout.split('\x01')):
+        sha, author, committer, message = entry.strip('\n').split('\x00', 3)
+        if AI.search(author) or AI.search(committer):
+            problems.append(f'commit {sha[:7]}: its author or committer isn\'t a person')
+        if AI.search(message) or TRAILER.search(message):
+            problems.append(f'commit {sha[:7]}: its message names an AI assistant, or has a Co-Authored-By or "Generated with" line')
+
+
+def main(args):
+    problems = []
+    folders = sorted(os.path.join(THEMES, n) for n in os.listdir(THEMES) if os.path.isdir(os.path.join(THEMES, n))) if os.path.isdir(THEMES) else []
+    for folder in folders:
+        check_theme(folder, problems)
+    if '--commits' in args:
+        check_commits(args[args.index('--commits') + 1], problems)
+    for problem in problems:
+        print(problem)
+    if problems:
+        print(f'{len(problems)} problem(s) in {len(folders)} theme(s)')
+        return 1
+    print(f'{len(folders)} theme(s) checked, no problems')
+    if '--build' in args:
+        out = os.path.join(ROOT, args[args.index('--build') + 1])
+        os.makedirs(out, exist_ok=True)
+        for folder in folders:
+            with open(os.path.join(folder, 'theme.json'), 'rb') as f:
+                data = f.read()
+            with open(os.path.join(out, os.path.basename(folder) + '.pathbeam-theme.json'), 'wb') as f:
+                f.write(data)
+        print(f'built {len(folders)} download(s) in {os.path.relpath(out, ROOT)}')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main(sys.argv[1:]))

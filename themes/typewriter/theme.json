@@ -1,0 +1,35 @@
+{
+  "pathbeamTheme": 1,
+  "shading": "light",
+  "colors": {
+    "background": "#F5F0E6",
+    "backgroundBlend": "#EDE5D3",
+    "text": "#1E1B16",
+    "secondaryText": "#5C5446",
+    "accent": "#B3261E",
+    "buttons": "#1E1B16",
+    "buttonText": "#F5F0E6",
+    "selection": "#E2D6BC",
+    "selectedText": "#1E1B16"
+  },
+  "font": {
+    "family": "Courier New",
+    "size": 110
+  },
+  "corners": "sharp",
+  "spacing": "standard",
+  "searchWindow": {
+    "width": 820,
+    "border": "#1E1B16",
+    "borderThickness": 2,
+    "shadow": "soft",
+    "picture": "",
+    "pictureDim": 40,
+    "pictureBlur": 0
+  },
+  "results": {
+    "icons": false,
+    "paths": true,
+    "selection": "outline"
+  }
+}

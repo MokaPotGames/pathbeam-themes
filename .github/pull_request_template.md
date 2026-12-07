@@ -1,0 +1,8 @@
+<!-- Adding or changing a theme? Fill in the boxes below. See CONTRIBUTING.md. -->
+
+**Theme:** <!-- its name -->
+
+- [ ] I made this theme in Pathbeam and exported it; `theme.json` is unchanged.
+- [ ] `screenshot.png` shows Pathbeam's search window in this theme.
+- [ ] The picture is mine, or free to share under CC BY 4.0.
+- [ ] I agree to share this theme under CC BY 4.0.

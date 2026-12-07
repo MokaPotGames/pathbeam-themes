@@ -1,0 +1,41 @@
+name: themes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the themes, and that no commit names an AI assistant
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            span="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
+            span="${{ github.sha }}"
+          else
+            span="${{ github.event.before }}..${{ github.sha }}"
+          fi
+          python tools/check.py --commits "$span" --build dist
+      - name: Publish the downloads
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view themes >/dev/null 2>&1 || gh release create themes --title "Themes" --notes "Every theme in this repository, one file each. Import one in Pathbeam: Settings → Appearance → Custom → Import."
+          gh release upload themes dist/*.pathbeam-theme.json --clobber
+          # A theme removed from the repository leaves the downloads too.
+          for asset in $(gh release view themes --json assets --jq '.assets[].name'); do
+            [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
+          done
