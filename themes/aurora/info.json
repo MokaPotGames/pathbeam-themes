@@ -1,5 +1,9 @@
 {
   "name": "Aurora",
   "author": "Pathbeam",
-  "description": "Mint on deep teal, pill corners, roomy rows and a wide window under the northern lights."
+  "description": "Mint on deep teal, pill corners, roomy rows and a wide window under the northern lights.",
+  "tags": [
+    "nature",
+    "space"
+  ]
 }

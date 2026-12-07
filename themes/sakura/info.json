@@ -1,5 +1,9 @@
 {
   "name": "Sakura",
   "author": "Pathbeam",
-  "description": "Light pink, pill corners and roomy rows under cherry blossom."
+  "description": "Light pink, pill corners and roomy rows under cherry blossom.",
+  "tags": [
+    "nature",
+    "cozy"
+  ]
 }

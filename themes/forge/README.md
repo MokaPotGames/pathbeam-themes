@@ -1,0 +1,11 @@
+# Forge
+
+[← Pathbeam themes](../../README.md)
+
+Molten orange, Trebuchet MS and a thick glowing border over embers.
+
+<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Forge theme">
+
+**[Download Forge](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/forge.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+
+By Pathbeam · [Dark](../../categories/dark.md) · [Cozy](../../categories/cozy.md) · Added 2026-12-07

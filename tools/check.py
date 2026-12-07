@@ -22,6 +22,8 @@ SELECTION = ['filled', 'outline', 'bar']
 PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/bmp': b'BM'}
 MAX_PICTURE = 10 * 1024 * 1024
 MAX_FILE = 16 * 1024 * 1024
+# The styles a theme can be tagged with: tools/pages.py lists them in this order.
+STYLES = ['minimal', 'retro', 'neon', 'nature', 'space', 'cozy', 'terminal', 'seasonal']
 ID = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
 AI = re.compile(r'claude|anthropic|codex|openai|chatgpt|\bgpt-?[0-9]|copilot|gemini', re.I)
@@ -70,7 +72,8 @@ def check_theme(folder, problems):
     for needed in ('theme.json', 'info.json', 'screenshot.png'):
         if needed not in files:
             problems.append(f'{here}: {needed} is missing')
-    extra = files - {'theme.json', 'info.json', 'screenshot.png'}
+    # README.md is the theme's page, which tools/pages.py writes.
+    extra = files - {'theme.json', 'info.json', 'screenshot.png', 'README.md'}
     if extra:
         problems.append(f'{here}: only theme.json, info.json and screenshot.png belong here, not {", ".join(sorted(extra))}')
 
@@ -81,8 +84,11 @@ def check_theme(folder, problems):
                 problems.append(f'{here}/info.json: "{key}" is missing')
             elif len(value) > limit:
                 problems.append(f'{here}/info.json: "{key}" is longer than {limit} characters')
-        if isinstance(info, dict) and set(info) - {'name', 'author', 'description'}:
-            problems.append(f'{here}/info.json: only "name", "author" and "description" belong here')
+        tags = info.get('tags') if isinstance(info, dict) else None
+        if not isinstance(tags, list) or not 1 <= len(tags) <= 2 or len(set(map(str, tags))) != len(tags) or any(t not in STYLES for t in tags):
+            problems.append(f'{here}/info.json: "tags" must be one or two of {", ".join(STYLES)}')
+        if isinstance(info, dict) and set(info) - {'name', 'author', 'description', 'tags'}:
+            problems.append(f'{here}/info.json: only "name", "author", "description" and "tags" belong here')
 
     if 'screenshot.png' in files:
         with open(os.path.join(folder, 'screenshot.png'), 'rb') as f:

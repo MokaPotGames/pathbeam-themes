@@ -1,0 +1,11 @@
+# Aurora
+
+[← Pathbeam themes](../../README.md)
+
+Mint on deep teal, pill corners, roomy rows and a wide window under the northern lights.
+
+<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Aurora theme">
+
+**[Download Aurora](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+
+By Pathbeam · [Dark](../../categories/dark.md) · [Nature](../../categories/nature.md) · [Space](../../categories/space.md) · Added 2026-12-07

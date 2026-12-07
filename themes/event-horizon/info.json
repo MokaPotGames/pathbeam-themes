@@ -1,5 +1,8 @@
 {
   "name": "Event Horizon",
   "author": "Pathbeam",
-  "description": "Violet, an extra-wide window with no border, outlined selection and a black hole."
+  "description": "Violet, an extra-wide window with no border, outlined selection and a black hole.",
+  "tags": [
+    "space"
+  ]
 }

@@ -8,16 +8,19 @@ Anyone with Pathbeam Pro can make a theme. To share yours here:
 4. **Add a folder** named after your theme, in lowercase with hyphens (`themes/midnight-garden`), holding exactly three files:
    - `theme.json`: the exported file, unchanged;
    - `screenshot.png`: your screenshot, at least 600×300 and under 2 MB;
-   - `info.json`: your theme's name, your GitHub username and one sentence about it:
+   - `info.json`: your theme's name, your GitHub username, one sentence about it, and one or two styles from `minimal`, `retro`, `neon`, `nature`, `space`, `cozy`, `terminal` and `seasonal`:
 
      ```json
      {
        "name": "Midnight Garden",
        "author": "your-github-username",
-       "description": "Deep green with gold accents, round corners and moonlit leaves."
+       "description": "Deep green with gold accents, round corners and moonlit leaves.",
+       "tags": ["nature", "cozy"]
      }
      ```
-5. **Open a pull request** with that folder, and tick the boxes in its description.
+
+     Light or dark, and animated, are worked out from the theme itself.
+5. **Open a pull request** with that folder, and tick the boxes in its description. Don't edit `README.md` or the pages in `categories`: they're made from the themes once yours is added.
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
 

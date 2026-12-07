@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+# One run at a time on main, so two merges close together don't both push pages.
+concurrency:
+  group: themes-${{ github.ref }}
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -39,3 +43,15 @@ jobs:
           for asset in $(gh release view themes --json assets --jq '.assets[].name'); do
             [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
           done
+      - name: Update the theme pages
+        if: github.event_name == 'push'
+        run: |
+          python tools/pages.py
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A README.md categories themes
+            git commit -m "Update the theme pages"
+            git pull --rebase
+            git push
+          fi

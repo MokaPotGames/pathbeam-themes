@@ -1,0 +1,17 @@
+# Cozy themes
+
+[← Pathbeam themes](../README.md)
+
+**By style:** [Minimal](../categories/minimal.md) (1) · [Retro](../categories/retro.md) (3) · [Neon](../categories/neon.md) (2) · [Nature](../categories/nature.md) (2) · [Space](../categories/space.md) (2) · [Cozy](../categories/cozy.md) (2) · [Terminal](../categories/terminal.md) (1)
+
+**By shading:** [Dark](../categories/dark.md) (6) · [Light](../categories/light.md) (2)
+
+**[All 8 themes](../categories/all.md)**
+
+<table>
+<tr>
+<td width="33%" valign="top"><a href="../themes/forge"><img src="../themes/forge/screenshot.png" width="100%" alt="Forge"></a><br><b><a href="../themes/forge">Forge</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/forge.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/sakura"><img src="../themes/sakura/screenshot.png" width="100%" alt="Sakura"></a><br><b><a href="../themes/sakura">Sakura</a></b><br><sub>by Pathbeam · Light</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/sakura.pathbeam-theme.json">Download</a></td>
+<td width="33%"></td>
+</tr>
+</table>

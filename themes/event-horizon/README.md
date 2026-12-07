@@ -1,0 +1,11 @@
+# Event Horizon
+
+[← Pathbeam themes](../../README.md)
+
+Violet, an extra-wide window with no border, outlined selection and a black hole.
+
+<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Event Horizon theme">
+
+**[Download Event Horizon](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+
+By Pathbeam · [Dark](../../categories/dark.md) · [Space](../../categories/space.md) · Added 2026-12-07

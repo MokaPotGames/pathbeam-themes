@@ -1,0 +1,11 @@
+# Phosphor
+
+[← Pathbeam themes](../../README.md)
+
+A green terminal: Cascadia Mono, no icons, sharp corners, compact rows.
+
+<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Phosphor theme">
+
+**[Download Phosphor](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+
+By Pathbeam · [Dark](../../categories/dark.md) · [Terminal](../../categories/terminal.md) · [Retro](../../categories/retro.md) · Added 2026-12-07
