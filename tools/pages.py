@@ -50,11 +50,17 @@ def load():
             'id': theme_id, 'name': info['name'], 'author': info['author'], 'description': info['description'],
             'tags': [t for t in info.get('tags', []) if t in STYLES] + (['animated'] if animated(theme) else []),
             'shading': theme.get('shading', 'light'), 'added': added(theme_id),
+            'size': os.path.getsize(os.path.join(folder, 'theme.json')),
         })
     # Newest first, then by name.
     themes.sort(key=lambda t: t['name'].lower())
     themes.sort(key=lambda t: t['added'], reverse=True)
     return themes
+
+
+def size(length):
+    """A download's size, as people read it: 0.4 MB, 2.9 MB."""
+    return f'{max(length, 100 * 1024) / 1024 / 1024:.1f} MB'
 
 
 def author_link(author):
@@ -75,7 +81,7 @@ def grid(themes, up):
                 f'<a href="{folder}"><img src="{folder}/screenshot.png" width="100%" alt="{t["name"]}"></a><br>'
                 f'<b><a href="{folder}">{t["name"]}</a></b><br>'
                 f'<sub>by {t["author"]} · {t["shading"].capitalize()}{" · Animated" if "animated" in t["tags"] else ""}</sub><br>'
-                f'<a href="{DOWNLOAD.format(t["id"])}">Download</a></td>')
+                f'<a href="{DOWNLOAD.format(t["id"])}">Download</a> <sub>{size(t["size"])}</sub></td>')
         cells += ['<td width="%d%%"></td>' % (100 // COLUMNS)] * (COLUMNS - len(cells))
         rows.append('<tr>\n' + '\n'.join(cells) + '\n</tr>')
     return '<table>\n' + '\n'.join(rows) + '\n</table>\n'
@@ -151,7 +157,7 @@ def theme_page(t):
 
 <img src="screenshot.png" width="760" alt="Pathbeam's search window in the {t["name"]} theme">
 
-**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
 By {author_link(t["author"])} · [{t["shading"].capitalize()}](../../categories/{t["shading"]}.md){" · " + tags if tags else ""} · Added {t["added"]}
 '''

@@ -10,7 +10,7 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/phosphor"><img src="../themes/phosphor/screenshot.png" width="100%" alt="Phosphor"></a><br><b><a href="../themes/phosphor">Phosphor</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/phosphor"><img src="../themes/phosphor/screenshot.png" width="100%" alt="Phosphor"></a><br><b><a href="../themes/phosphor">Phosphor</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/phosphor.pathbeam-theme.json">Download</a> <sub>4.1 MB</sub></td>
 <td width="33%"></td>
 <td width="33%"></td>
 </tr>

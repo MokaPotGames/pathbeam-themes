@@ -10,7 +10,7 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/typewriter"><img src="../themes/typewriter/screenshot.png" width="100%" alt="Typewriter"></a><br><b><a href="../themes/typewriter">Typewriter</a></b><br><sub>by Pathbeam · Light</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/typewriter.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/typewriter"><img src="../themes/typewriter/screenshot.png" width="100%" alt="Typewriter"></a><br><b><a href="../themes/typewriter">Typewriter</a></b><br><sub>by Pathbeam · Light</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/typewriter.pathbeam-theme.json">Download</a> <sub>0.1 MB</sub></td>
 <td width="33%"></td>
 <td width="33%"></td>
 </tr>

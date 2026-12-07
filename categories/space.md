@@ -10,8 +10,8 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/aurora"><img src="../themes/aurora/screenshot.png" width="100%" alt="Aurora"></a><br><b><a href="../themes/aurora">Aurora</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json">Download</a></td>
-<td width="33%" valign="top"><a href="../themes/event-horizon"><img src="../themes/event-horizon/screenshot.png" width="100%" alt="Event Horizon"></a><br><b><a href="../themes/event-horizon">Event Horizon</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/aurora"><img src="../themes/aurora/screenshot.png" width="100%" alt="Aurora"></a><br><b><a href="../themes/aurora">Aurora</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json">Download</a> <sub>1.2 MB</sub></td>
+<td width="33%" valign="top"><a href="../themes/event-horizon"><img src="../themes/event-horizon/screenshot.png" width="100%" alt="Event Horizon"></a><br><b><a href="../themes/event-horizon">Event Horizon</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json">Download</a> <sub>0.2 MB</sub></td>
 <td width="33%"></td>
 </tr>
 </table>

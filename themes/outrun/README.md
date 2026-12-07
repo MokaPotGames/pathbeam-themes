@@ -6,6 +6,6 @@ Hot pink on purple, Bahnschrift, sharp corners, compact rows and a synthwave sun
 
 <img src="screenshot.png" width="760" alt="Pathbeam's search window in the Outrun theme">
 
-**[Download Outrun](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/outrun.pathbeam-theme.json)**, then in Pathbeam: **Settings → Appearance → Custom → Import**.
+**[Download Outrun](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/outrun.pathbeam-theme.json)** (1.2 MB), then in Pathbeam: **Settings → Appearance → Custom → Import**.
 
 By Pathbeam · [Dark](../../categories/dark.md) · [Retro](../../categories/retro.md) · [Neon](../../categories/neon.md) · [Animated](../../categories/animated.md) · Added 2026-12-07

@@ -23,6 +23,15 @@ PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/
 MAX_PICTURE = 10 * 1024 * 1024
 MAX_VIDEO = 12 * 1024 * 1024
 MAX_FILE = 64 * 1024 * 1024
+# What a theme is asked to keep to, not refused for: every version of a theme stays in this
+# repository's history, so big files make it slow for everyone to download. Going over one is
+# a note in the check, never a failure.
+SMALL_FILE = 5 * 1024 * 1024
+SMALL_VIDEO = 4 * 1024 * 1024
+SMALL_PICTURE = 1024 * 1024
+SMALL_VIDEO_SIZE = (1280, 720)
+SMALL_VIDEO_SECONDS = 30
+NOTES = []
 # Quick actions and the folder menu can have pictures of their own, or the search window's.
 OTHER_WINDOWS = ['quickActions', 'folderMenu']
 SAME_AS_SEARCH = 'searchWindow'
@@ -95,11 +104,74 @@ def check_picture(problems, where, part, window, shared=False):
             problems.append(f'{where}: {part}\'s video isn\'t an MP4')
         if len(data) > MAX_VIDEO:
             problems.append(f'{where}: {part}\'s video is over 12 MB')
+        elif len(data) > SMALL_VIDEO:
+            NOTES.append(f'{where}: {part}\'s video is {megabytes(len(data))}; under 4 MB is easier to approve (see "Keep it small")')
+        width, height, seconds, sound = mp4_facts(data)
+        if width * height > SMALL_VIDEO_SIZE[0] * SMALL_VIDEO_SIZE[1]:
+            NOTES.append(f'{where}: {part}\'s video is {width}x{height}; 1280x720 looks the same behind dimming and blur, and is smaller')
+        if seconds > SMALL_VIDEO_SECONDS:
+            NOTES.append(f'{where}: {part}\'s video is {seconds:.0f} seconds; a loop of 5 to 20 seconds is plenty')
+        if sound:
+            NOTES.append(f'{where}: {part}\'s video has sound, which Pathbeam never plays; leaving it out makes the file smaller')
     else:
         if not data.startswith(PICTURE_TYPES[kind]):
             problems.append(f'{where}: {part}\'s picture isn\'t the type it says ({kind})')
         if len(data) > MAX_PICTURE:
             problems.append(f'{where}: {part}\'s picture is over 10 MB')
+        elif len(data) > SMALL_PICTURE:
+            NOTES.append(f'{where}: {part}\'s picture is {megabytes(len(data))}; a JPEG about 1920 pixels wide is usually under 1 MB')
+
+
+def megabytes(size):
+    return f'{size / 1024 / 1024:.1f} MB'
+
+
+def mp4_facts(data):
+    """An MP4's largest video track size, its length in seconds, and whether it has a sound track.
+    Read from its moov box; anything unreadable counts as 0, so a broken file only skips the notes."""
+    width = height = 0
+    seconds = 0.0
+    sound = False
+
+    def boxes(start, end):
+        while start + 8 <= end:
+            size, name = struct.unpack('>I4s', data[start:start + 8])
+            header = 8
+            if size == 1 and start + 16 <= end:
+                size = struct.unpack('>Q', data[start + 8:start + 16])[0]
+                header = 16
+            elif size == 0:
+                size = end - start
+            if size < header or start + size > end:
+                return
+            yield name, start + header, start + size
+            start += size
+
+    try:
+        for name, body, end in boxes(0, len(data)):
+            if name != b'moov':
+                continue
+            for inner, ibody, iend in boxes(body, end):
+                if inner == b'mvhd':
+                    version = data[ibody]
+                    if version == 1:
+                        scale, length = struct.unpack('>IQ', data[ibody + 20:ibody + 32])
+                    else:
+                        scale, length = struct.unpack('>II', data[ibody + 12:ibody + 20])
+                    if scale:
+                        seconds = length / scale
+                elif inner == b'trak':
+                    track = data[ibody:iend]
+                    if b'smhd' in track:
+                        sound = True
+                    for t, tbody, tend in boxes(ibody, iend):
+                        if t == b'tkhd':
+                            w, h = struct.unpack('>II', data[tend - 8:tend])
+                            if (w >> 16) * (h >> 16) > width * height:
+                                width, height = w >> 16, h >> 16
+    except (struct.error, IndexError):
+        pass
+    return width, height, seconds, sound
 
 
 def check_theme(folder, problems):
@@ -147,6 +219,8 @@ def check_theme(folder, problems):
     if os.path.getsize(path) > MAX_FILE:
         problems.append(f'{here}/theme.json is over 64 MB; Pathbeam won\'t read it')
         return
+    if os.path.getsize(path) > SMALL_FILE:
+        NOTES.append(f'{here}/theme.json is {megabytes(os.path.getsize(path))}; under 5 MB is easier to approve (see "Keep it small")')
     theme = read_json(path, problems)
     if theme is None:
         return
@@ -229,6 +303,9 @@ def main(args):
         check_commits(args[args.index('--commits') + 1], problems)
     for problem in problems:
         print(problem)
+    # Notes don't fail the check; on GitHub they show on the pull request.
+    for note in NOTES:
+        print(f'::notice::{note}' if os.environ.get('GITHUB_ACTIONS') else f'note: {note}')
     if problems:
         print(f'{len(problems)} problem(s) in {len(folders)} theme(s)')
         return 1

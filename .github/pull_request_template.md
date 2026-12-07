@@ -6,3 +6,4 @@
 - [ ] `screenshot.png` shows Pathbeam's search window in this theme.
 - [ ] Its pictures and videos are mine, or free to share under CC BY 4.0.
 - [ ] I agree to share this theme under CC BY 4.0.
+- [ ] Optional: it keeps to "Keep it small" in CONTRIBUTING.md (under 5 MB, videos 720p and short).

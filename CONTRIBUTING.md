@@ -24,12 +24,32 @@ Anyone with Pathbeam Pro can make a theme. To share yours here:
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
 
+## Keep it small
+
+Every theme, and every version of it, stays in this repository for good, and everyone who downloads a theme waits for all of it. Pathbeam accepts files up to the limits below, but smaller themes are quicker to review and to download, and easier to approve:
+
+- **The whole theme under 5 MB.** The eight starting themes are 0.1 to 4.6 MB, videos included.
+- **One background for all three windows.** Quick actions and the folder menu can use "Same as search window", which the file keeps only once. Three different videos make a theme three times the size.
+- **Videos: 1280×720, a seamless loop of 5 to 20 seconds, no sound, under 4 MB.** Behind dimming and blur, 1080p and 4K look the same as 720p, but cost more to download and more memory while they play. Pathbeam never plays sound. To make one from a longer or bigger clip with [ffmpeg](https://ffmpeg.org):
+
+  ```
+  ffmpeg -i clip.mp4 -t 12 -vf "scale=-2:720,fps=30" -c:v libx264 -preset slow -crf 26 -an -movflags +faststart background.mp4
+  ```
+
+  A higher `-crf` gives a smaller file; 23 to 28 looks good behind dimming.
+- **Pictures: a JPEG about 1920 pixels wide, usually under 1 MB.** Save photos as JPEG at about 85% quality; PNG is only worth it for flat colours and sharp edges.
+- **Change your theme's picture or video only when it's worth it,** since each version stays in the repository's history.
+
+The check notes anything over these sizes, without failing.
+
 ## What's checked
 
 A check runs on every pull request. It makes sure the theme is one Pathbeam reads exactly as you made it:
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB, inside the file (the whole file under 64 MB);
 - the screenshot and `info.json` are there.
+
+It also notes anything bigger than "Keep it small" suggests. Notes don't stop a theme being added.
 
 If it finds a problem, it says which value to change. Export again from Pathbeam rather than editing `theme.json` by hand.
 

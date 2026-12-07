@@ -10,8 +10,8 @@
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="../themes/aurora"><img src="../themes/aurora/screenshot.png" width="100%" alt="Aurora"></a><br><b><a href="../themes/aurora">Aurora</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json">Download</a></td>
-<td width="33%" valign="top"><a href="../themes/sakura"><img src="../themes/sakura/screenshot.png" width="100%" alt="Sakura"></a><br><b><a href="../themes/sakura">Sakura</a></b><br><sub>by Pathbeam · Light · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/sakura.pathbeam-theme.json">Download</a></td>
+<td width="33%" valign="top"><a href="../themes/aurora"><img src="../themes/aurora/screenshot.png" width="100%" alt="Aurora"></a><br><b><a href="../themes/aurora">Aurora</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json">Download</a> <sub>1.2 MB</sub></td>
+<td width="33%" valign="top"><a href="../themes/sakura"><img src="../themes/sakura/screenshot.png" width="100%" alt="Sakura"></a><br><b><a href="../themes/sakura">Sakura</a></b><br><sub>by Pathbeam · Light · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/sakura.pathbeam-theme.json">Download</a> <sub>1.0 MB</sub></td>
 <td width="33%"></td>
 </tr>
 </table>
