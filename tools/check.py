@@ -23,6 +23,11 @@ PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/
 MAX_PICTURE = 10 * 1024 * 1024
 MAX_VIDEO = 12 * 1024 * 1024
 MAX_FILE = 64 * 1024 * 1024
+# The theme formats Pathbeam writes ("pathbeamTheme" in theme.json), each with the first Pathbeam
+# version that reads it. Pathbeam refuses a format newer than it knows, saying to update, and
+# keeps reading older ones. When Pathbeam's format changes, add it here: themes in it are then
+# accepted, and their pages say which Pathbeam they need.
+FORMATS = {1: '1.0.0'}
 # Bigger videos cost Pathbeam noticeably more memory and processor time while they play, for no
 # difference behind dimming and blur: a 4K video took three times the memory of a 720p one and
 # stuttered. Pathbeam itself plays them; a shared theme can't have one.
@@ -312,8 +317,9 @@ def check_theme(folder, problems):
     if not isinstance(theme, dict):
         problems.append(f'{where}: not a Pathbeam theme')
         return
-    if theme.get('pathbeamTheme') != 1:
-        problems.append(f'{where}: "pathbeamTheme" must be 1 (export the theme from Pathbeam)')
+    if type(theme.get('pathbeamTheme')) is not int or theme.get('pathbeamTheme') not in FORMATS:
+        known = ' or '.join(str(f) for f in sorted(FORMATS))
+        problems.append(f'{where}: "pathbeamTheme" must be {known} (export the theme from Pathbeam)')
     choice(problems, f'{where}: "shading"', theme.get('shading'), ['light', 'dark'])
     colors = theme.get('colors')
     if not isinstance(colors, dict):

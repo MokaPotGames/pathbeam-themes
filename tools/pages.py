@@ -13,7 +13,7 @@ THEMES = os.path.join(ROOT, 'themes')
 REPO = 'https://github.com/MokaPotGames/pathbeam-themes'
 DOWNLOAD = REPO + '/releases/download/themes/{}.pathbeam-theme.json'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check import WINDOWS_11_FONTS  # noqa: E402
+from check import FORMATS, WINDOWS_11_FONTS  # noqa: E402
 # The styles a theme can be tagged with (one or two, in info.json), in the order they're listed.
 # "Animated" isn't chosen: a theme is in it when any of its pictures is a video.
 STYLES = {
@@ -54,6 +54,8 @@ def load():
             'shading': theme.get('shading', 'light'), 'added': added(theme_id),
             # The font it names, and where to get it when it doesn't come with Windows.
             'font': (theme.get('font') or {}).get('family'), 'fontLink': info.get('fontLink'),
+            # The Pathbeam its format needs.
+            'format': theme.get('pathbeamTheme', 1),
             'size': os.path.getsize(os.path.join(folder, 'theme.json')),
             # An animated theme's moving screenshot, when it has one.
             'image': 'preview.webp' if os.path.exists(os.path.join(folder, 'preview.webp')) else 'screenshot.png',
@@ -164,10 +166,18 @@ def theme_page(t):
 
 <img src="{t["image"]}" width="760" alt="Pathbeam's search window in the {t["name"]} theme">
 
-**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → My themes → Import…**.{font_line(t)}
+**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → My themes → Import…**.{needs_line(t)}{font_line(t)}
 
 By {author_link(t["author"])} · [{t["shading"].capitalize()}](../../categories/{t["shading"]}.md){" · " + tags if tags else ""} · Added {t["added"]}
 '''
+
+
+def needs_line(t):
+    """Which Pathbeam a theme needs, once there's more than one theme format: a newer Pathbeam
+    reads every older format, so themes in the first one work everywhere and don't say."""
+    if t['format'] == min(FORMATS):
+        return ''
+    return f'\n\nNeeds **Pathbeam {FORMATS[t["format"]]} or later**: older versions say to update when you import it.'
 
 
 def font_line(t):

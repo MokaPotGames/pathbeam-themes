@@ -70,6 +70,7 @@ Crop the recording to the window first. If it's too big, lower `-q:v` or the fra
 ## What's checked
 
 A check runs on every pull request. It makes sure the theme is one Pathbeam reads exactly as you made it:
+- `"pathbeamTheme"`, the theme format Pathbeam wrote, is one Pathbeam has released (a theme in a newer format says on its page which Pathbeam it needs);
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB and no bigger than 1920×1080, inside the file (the whole file under 64 MB);
 - the font comes with Windows, or `info.json` links to a free download, and there are no font files;
