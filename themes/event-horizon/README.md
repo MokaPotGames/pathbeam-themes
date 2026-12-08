@@ -8,4 +8,6 @@ Violet, an extra-wide window with no border, outlined selection and a black hole
 
 **[Download Event Horizon](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json)** (0.2 MB), then in Pathbeam: **Settings → Appearance → Custom → My themes → Import…**.
 
+Font: **Segoe UI Variable Text**, which comes with Windows 11 (Windows 10 shows Segoe UI).
+
 By Pathbeam · [Dark](../../categories/dark.md) · [Space](../../categories/space.md) · Added 2026-12-07
