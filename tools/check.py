@@ -42,6 +42,30 @@ STYLES = ['minimal', 'retro', 'neon', 'nature', 'space', 'cozy', 'terminal', 'se
 ID = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
 AI = re.compile(r'claude|anthropic|codex|openai|chatgpt|\bgpt-?[0-9]|copilot|gemini', re.I)
+# Fonts aren't shared here: a theme names its font, and Pathbeam uses Windows' own font when it isn't
+# installed. These come with every Windows 10 and 11 (as Pathbeam lists them); anything else needs a
+# "fontLink" in info.json to where it can be downloaded free.
+WINDOWS_FONTS = {f.lower() for f in [
+    'Arial', 'Arial Black', 'Bahnschrift', 'Calibri', 'Cambria', 'Cambria Math', 'Candara', 'Comic Sans MS',
+    'Consolas', 'Constantia', 'Corbel', 'Courier New', 'Ebrima', 'Franklin Gothic', 'Franklin Gothic Medium',
+    'Gabriola', 'Gadugi', 'Georgia', 'Impact', 'Ink Free', 'Javanese Text', 'Leelawadee UI', 'Lucida Console',
+    'Lucida Sans Unicode', 'Malgun Gothic', 'Microsoft Himalaya', 'Microsoft JhengHei', 'Microsoft JhengHei UI',
+    'Microsoft New Tai Lue', 'Microsoft PhagsPa', 'Microsoft Sans Serif', 'Microsoft Tai Le', 'Microsoft YaHei',
+    'Microsoft YaHei UI', 'Microsoft Yi Baiti', 'MingLiU-ExtB', 'PMingLiU-ExtB', 'MingLiU_HKSCS-ExtB',
+    'Mongolian Baiti', 'MS Gothic', 'MS PGothic', 'MS UI Gothic', 'MV Boli', 'Myanmar Text', 'Nirmala UI',
+    'Palatino Linotype', 'Segoe Print', 'Segoe Script', 'Segoe UI', 'Segoe UI Black', 'Segoe UI Light',
+    'Segoe UI Semibold', 'Segoe UI Semilight', 'Segoe UI Emoji', 'Segoe UI Historic', 'SimSun', 'NSimSun',
+    'SimSun-ExtB', 'Sitka', 'Sitka Banner', 'Sitka Display', 'Sitka Heading', 'Sitka Small', 'Sitka Subheading',
+    'Sitka Text', 'Sylfaen', 'Tahoma', 'Times New Roman', 'Trebuchet MS', 'Verdana', 'Yu Gothic', 'Yu Gothic UI',
+    'Global User Interface', 'Global Sans Serif', 'Global Serif', 'Global Monospace']}
+# Windows 11 only; Windows 10 shows Segoe UI instead. A "fontLink" is allowed for the free ones.
+WINDOWS_11_FONTS = {f.lower() for f in ['Cascadia Code', 'Cascadia Mono', 'Segoe UI Variable', 'Segoe UI Variable Display',
+                                        'Segoe UI Variable Small', 'Segoe UI Variable Text']}
+# Symbols, not letters: text in them can't be read.
+ICON_FONTS = {f.lower() for f in ['Marlett', 'Webdings', 'Wingdings', 'Wingdings 2', 'Wingdings 3', 'Symbol', 'Segoe MDL2 Assets',
+                                  'Segoe Fluent Icons', 'HoloLens MDL2 Assets', 'Segoe UI Symbol']}
+FONT_FILE = re.compile(r'\.(ttf|otf|ttc|woff2?|fon|eot)$', re.I)
+FONT_LINK = re.compile(r'^https://\S+$')
 TRAILER = re.compile(r'^\s*co-authored-by:|generated (with|by)|\U0001F916', re.I | re.M)
 
 
@@ -197,6 +221,30 @@ def mp4_facts(data):
     return width, height, seconds, sound
 
 
+def check_font(here, theme_path, info, problems):
+    """A font that doesn't come with Windows needs a link to a free download; font files are never shared."""
+    try:
+        with open(theme_path, encoding='utf-8') as f:
+            family = json.load(f).get('font', {}).get('family')
+    except (OSError, ValueError, AttributeError):
+        return
+    if not isinstance(family, str) or not family.strip():
+        return
+    name, key, link = family.strip(), family.strip().lower(), info.get('fontLink')
+    if key in ICON_FONTS:
+        problems.append(f'{here}/theme.json: {name} is a font of symbols, so text in it can\'t be read. Choose another font')
+    elif link is not None:
+        if not isinstance(link, str) or len(link) > 200 or not FONT_LINK.match(link):
+            problems.append(f'{here}/info.json: "fontLink" must be an https:// link of up to 200 characters')
+        elif re.search(r'\.(ttf|otf|ttc|woff2?|fon|eot|zip|7z|rar|exe|msi)([?#].*)?$', link, re.I):
+            problems.append(f'{here}/info.json: "fontLink" must link to the font\'s page, not straight to a file')
+        elif key in WINDOWS_FONTS:
+            problems.append(f'{here}/info.json: {name} comes with Windows, so leave out "fontLink"')
+    elif key not in WINDOWS_FONTS and key not in WINDOWS_11_FONTS:
+        problems.append(f'{here}/info.json: {name} doesn\'t come with Windows. Add "fontLink": a link to the page where it can be '
+                        'downloaded free. Fonts that aren\'t free to download can\'t be used in shared themes')
+
+
 def check_theme(folder, problems):
     name = os.path.basename(folder)
     here = f'themes/{name}'
@@ -208,11 +256,14 @@ def check_theme(folder, problems):
             problems.append(f'{here}: {needed} is missing')
     # README.md is the theme's page, which tools/pages.py writes. preview.webp is an animated theme's moving screenshot.
     extra = files - {'theme.json', 'info.json', 'screenshot.png', 'preview.webp', 'README.md'}
+    if any(FONT_FILE.search(f) for f in extra):
+        problems.append(f'{here}: font files can\'t be shared here. Link to where the font can be downloaded free, as "fontLink" in info.json')
     if extra:
         problems.append(f'{here}: only theme.json, info.json, screenshot.png and preview.webp belong here, not {", ".join(sorted(extra))}')
     if 'preview.webp' in files:
         check_preview(os.path.join(folder, 'preview.webp'), here, problems)
 
+    info = None
     if 'info.json' in files and (info := read_json(os.path.join(folder, 'info.json'), problems)) is not None:
         for key, limit in (('name', 40), ('author', 39), ('description', 140)):
             value = info.get(key) if isinstance(info, dict) else None
@@ -223,8 +274,10 @@ def check_theme(folder, problems):
         tags = info.get('tags') if isinstance(info, dict) else None
         if not isinstance(tags, list) or not 1 <= len(tags) <= 2 or len(set(map(str, tags))) != len(tags) or any(t not in STYLES for t in tags):
             problems.append(f'{here}/info.json: "tags" must be one or two of {", ".join(STYLES)}')
-        if isinstance(info, dict) and set(info) - {'name', 'author', 'description', 'tags'}:
-            problems.append(f'{here}/info.json: only "name", "author", "description" and "tags" belong here')
+        if isinstance(info, dict) and set(info) - {'name', 'author', 'description', 'tags', 'fontLink'}:
+            problems.append(f'{here}/info.json: only "name", "author", "description", "tags" and "fontLink" belong here')
+    if isinstance(info, dict) and 'theme.json' in files:
+        check_font(here, os.path.join(folder, 'theme.json'), info, problems)
 
     if 'screenshot.png' in files:
         with open(os.path.join(folder, 'screenshot.png'), 'rb') as f:

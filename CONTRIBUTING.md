@@ -26,6 +26,19 @@ Anyone can make a theme and share it here; only using one needs Pathbeam Pro. To
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
 
+## Fonts
+
+Font files are never shared here: a theme only names its font, and Pathbeam uses Windows' own font for anyone who doesn't have it.
+
+- **A font that comes with Windows** (Segoe UI, Bahnschrift, Consolas, Courier New, Georgia and so on) needs nothing more. Cascadia Code, Cascadia Mono and Segoe UI Variable come with Windows 11 only; on Windows 10 the theme shows Segoe UI.
+- **Any other font** must be free to download and use, such as one from [Google Fonts](https://fonts.google.com). Add a link to the page where people can get it, as `"fontLink"` in `info.json`:
+
+  ```json
+  "fontLink": "https://fonts.google.com/specimen/Fira+Code"
+  ```
+
+  Link to the font's page, not straight to a file. Fonts you paid for can't be used in shared themes, since others couldn't get them.
+
 ## Keep it small
 
 Every theme, and every version of it, stays in this repository for good, and everyone who downloads a theme waits for all of it. Pathbeam accepts files up to the limits below, but smaller themes are quicker to review and to download, and easier to approve:
@@ -59,6 +72,7 @@ Crop the recording to the window first. If it's too big, lower `-q:v` or the fra
 A check runs on every pull request. It makes sure the theme is one Pathbeam reads exactly as you made it:
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB, inside the file (the whole file under 64 MB);
+- the font comes with Windows, or `info.json` links to a free download, and there are no font files;
 - the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 2 MB, for a theme with a video.
 
 It also notes anything bigger than "Keep it small" suggests. Notes don't stop a theme being added.
