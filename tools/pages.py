@@ -118,9 +118,10 @@ Community themes for [Pathbeam](https://pathbeam.app), the search bar for Window
 ## Use a theme
 
 1. Download a theme. It's one `.pathbeam-theme.json` file, pictures and videos included.
-2. In Pathbeam, open **Settings → Appearance → Custom** and choose **Import**.
+2. In Pathbeam, open **Settings → Appearance → Custom** and choose **Import…** beside **My themes**. Or put the file in the themes folder (**Open themes folder**).
+3. Switch between your themes there, or type `> theme` in Pathbeam's search.
 
-Custom themes need [Pathbeam Pro](https://pathbeam.app/pro/). Pathbeam itself is at [MokaPotGames/Pathbeam](https://github.com/MokaPotGames/Pathbeam).
+Using a custom theme needs [Pathbeam Pro](https://pathbeam.app/pro/); making and sharing one doesn't. Pathbeam itself is at [MokaPotGames/Pathbeam](https://github.com/MokaPotGames/Pathbeam).
 
 ## Browse
 
@@ -159,7 +160,7 @@ def theme_page(t):
 
 <img src="{t["image"]}" width="760" alt="Pathbeam's search window in the {t["name"]} theme">
 
-**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → Import**.
+**[Download {t["name"]}]({DOWNLOAD.format(t["id"])})** ({size(t["size"])}), then in Pathbeam: **Settings → Appearance → Custom → My themes → Import…**.
 
 By {author_link(t["author"])} · [{t["shading"].capitalize()}](../../categories/{t["shading"]}.md){" · " + tags if tags else ""} · Added {t["added"]}
 '''

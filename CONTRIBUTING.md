@@ -1,9 +1,9 @@
 # Sharing a theme
 
-Anyone with Pathbeam Pro can make a theme. To share yours here:
+Anyone can make a theme and share it here; only using one needs Pathbeam Pro. To share yours:
 
 1. **Make it.** In Pathbeam, open **Settings → Appearance → Custom** and set it up: colours, font, corners, spacing, the search window, a picture or MP4 video behind it (and behind quick actions and the folder menu, if you like), and how results look.
-2. **Export it.** Choose **Export**. The file it saves has everything in it, pictures and videos included.
+2. **Export it.** Choose **Export…** beside **Theme file**. The file it saves has everything in it, pictures and videos included.
 3. **Take a screenshot** of Pathbeam's search window with something typed in it, so people can see the theme in use. Crop it to the window, as a PNG.
 4. **Add a folder** named after your theme, in lowercase with hyphens (`themes/midnight-garden`), holding these three files:
    - `theme.json`: the exported file, unchanged;
