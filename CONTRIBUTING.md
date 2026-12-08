@@ -45,7 +45,7 @@ Every theme, and every version of it, stays in this repository for good, and eve
 
 - **The whole theme under 5 MB.** The eight starting themes are 0.1 to 4.6 MB, videos included.
 - **One background for all three windows.** Quick actions and the folder menu can use "Same as search window", which the file keeps only once. Three different videos make a theme three times the size.
-- **Videos: 1280×720, a seamless loop of 5 to 20 seconds, no sound, under 4 MB.** Behind dimming and blur, 1080p and 4K look the same as 720p, but cost more to download and more memory while they play. Pathbeam never plays sound. To make one from a longer or bigger clip with [ffmpeg](https://ffmpeg.org):
+- **Videos: 1280×720, a seamless loop of 5 to 20 seconds, no sound, under 4 MB.** Behind dimming and blur, 1080p looks the same as 720p, but costs more to download and more memory while it plays. Videos bigger than 1920×1080 aren't accepted here: they use much more memory and can stutter. Pathbeam never plays sound. To make one from a longer or bigger clip with [ffmpeg](https://ffmpeg.org):
 
   ```
   ffmpeg -i clip.mp4 -t 12 -vf "scale=-2:720,fps=30" -c:v libx264 -preset slow -crf 26 -an -movflags +faststart background.mp4
@@ -71,7 +71,7 @@ Crop the recording to the window first. If it's too big, lower `-q:v` or the fra
 
 A check runs on every pull request. It makes sure the theme is one Pathbeam reads exactly as you made it:
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
-- each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB, inside the file (the whole file under 64 MB);
+- each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB and no bigger than 1920×1080, inside the file (the whole file under 64 MB);
 - the font comes with Windows, or `info.json` links to a free download, and there are no font files;
 - the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 2 MB, for a theme with a video.
 

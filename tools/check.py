@@ -23,6 +23,10 @@ PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/
 MAX_PICTURE = 10 * 1024 * 1024
 MAX_VIDEO = 12 * 1024 * 1024
 MAX_FILE = 64 * 1024 * 1024
+# Bigger videos cost Pathbeam noticeably more memory and processor time while they play, for no
+# difference behind dimming and blur: a 4K video took three times the memory of a 720p one and
+# stuttered. Pathbeam itself plays them; a shared theme can't have one.
+MAX_VIDEO_SIZE = (1920, 1080)
 # What a theme is asked to keep to, not refused for: every version of a theme stays in this
 # repository's history, so big files make it slow for everyone to download. Going over one is
 # a note in the check, never a failure.
@@ -103,7 +107,7 @@ def choice(problems, where, value, choices):
 
 
 def check_picture(problems, where, part, window, shared=False):
-    """A window's picture: inside the file, a PNG, JPEG, GIF or BMP up to 10 MB, or an MP4 video up to 12 MB."""
+    """A window's picture: inside the file, a PNG, JPEG, GIF or BMP up to 10 MB, or an MP4 video up to 12 MB and 1920x1080."""
     number(problems, f'{where}: {part}."pictureDim"', window.get('pictureDim'), 0, 90)
     number(problems, f'{where}: {part}."pictureBlur"', window.get('pictureBlur'), 0, 40)
     picture = window.get('picture', '')
@@ -133,7 +137,9 @@ def check_picture(problems, where, part, window, shared=False):
         elif len(data) > SMALL_VIDEO:
             NOTES.append(f'{where}: {part}\'s video is {megabytes(len(data))}; under 4 MB is easier to approve (see "Keep it small")')
         width, height, seconds, sound = mp4_facts(data)
-        if width * height > SMALL_VIDEO_SIZE[0] * SMALL_VIDEO_SIZE[1]:
+        if width * height > MAX_VIDEO_SIZE[0] * MAX_VIDEO_SIZE[1]:
+            problems.append(f'{where}: {part}\'s video is {width}x{height}; shared themes take videos up to 1920x1080, and 1280x720 is best (see "Keep it small")')
+        elif width * height > SMALL_VIDEO_SIZE[0] * SMALL_VIDEO_SIZE[1]:
             NOTES.append(f'{where}: {part}\'s video is {width}x{height}; 1280x720 looks the same behind dimming and blur, and is smaller')
         if seconds > SMALL_VIDEO_SECONDS:
             NOTES.append(f'{where}: {part}\'s video is {seconds:.0f} seconds; a loop of 5 to 20 seconds is plenty')
