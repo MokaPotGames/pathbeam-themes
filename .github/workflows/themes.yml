@@ -37,12 +37,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view themes >/dev/null 2>&1 || gh release create themes --title "Themes" --notes "Every theme in this repository, one file each. Import one in Pathbeam: Settings → Appearance → Custom → Import."
-          gh release upload themes dist/*.pathbeam-theme.json --clobber
-          # A theme removed from the repository leaves the downloads too.
-          for asset in $(gh release view themes --json assets --jq '.assets[].name'); do
-            [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
+          gh release view themes >/dev/null 2>&1 || gh release create themes --target "$GITHUB_SHA" --title "Themes" --notes "Every theme in this repository, one file each. Import one in Pathbeam: Settings → Appearance → Custom → Import."
+          # Upload only the themes that changed: replacing a file starts its download count again,
+          # and the counts show which themes are popular (python tools/downloads.py).
+          published="$RUNNER_TEMP/published.txt"
+          gh api "repos/$GITHUB_REPOSITORY/releases/tags/themes" --jq '.assets[] | "\(.name) \(.digest)"' > "$published"
+          for file in dist/*.pathbeam-theme.json; do
+            name=$(basename "$file")
+            grep -qxF "$name sha256:$(sha256sum "$file" | cut -d' ' -f1)" "$published" || gh release upload themes "$file" --clobber
           done
+          # A theme removed from the repository leaves the downloads too.
+          while read -r asset _; do
+            [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
+          done < "$published"
+          # Keep the release on the latest commit, so its source archives match the repository.
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/themes" -f sha="$GITHUB_SHA" -F force=true > /dev/null
       # main only takes commits that pass this check, so the pages come with each change rather
       # than being pushed afterwards.
       - name: Check the pages match the themes
