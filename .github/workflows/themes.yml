@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 
-# One run at a time on main, so two merges close together don't both push pages.
+# One run at a time per branch, so two merges close together publish in order.
 concurrency:
   group: themes-${{ github.ref }}
 
@@ -43,15 +43,13 @@ jobs:
           for asset in $(gh release view themes --json assets --jq '.assets[].name'); do
             [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
           done
-      - name: Update the theme pages
-        if: github.event_name == 'push'
+      # main only takes commits that pass this check, so the pages come with each change rather
+      # than being pushed afterwards.
+      - name: Check the pages match the themes
         run: |
           python tools/pages.py
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A README.md categories themes
-            git commit -m "Update the theme pages"
-            git pull --rebase
-            git push
+          if [ -n "$(git status --porcelain -- README.md categories themes)" ]; then
+            git status --short -- README.md categories themes
+            echo "::error::The gallery pages are out of date. Run python tools/pages.py and commit what it changes. Uploaded on the website? Leave it: a maintainer adds them before merging."
+            exit 1
           fi

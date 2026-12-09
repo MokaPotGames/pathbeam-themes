@@ -1,6 +1,6 @@
 """Writes the repository's pages from the themes: README.md (the newest themes and the categories),
-categories/<name>.md, and themes/<id>/README.md. Nobody edits these by hand; the workflow runs this
-after every change to main and commits what changed.
+categories/<name>.md, and themes/<id>/README.md. Nobody edits these by hand: run this and commit
+what it changes along with the theme. The workflow's check fails while they're out of date.
 
   python tools/pages.py
 
@@ -26,7 +26,7 @@ COLUMNS = 3
 
 def added(theme_id):
     """The date the theme's folder first appeared on main, or today for one not committed yet."""
-    out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%cs', '--reverse', '--', f'themes/{theme_id}/theme.json'],
+    out = subprocess.run(['git', 'log', '--diff-filter=A', '--format=%as', '--reverse', '--', f'themes/{theme_id}/theme.json'],
                          cwd=ROOT, capture_output=True, text=True)
     dates = out.stdout.split()
     return dates[0] if out.returncode == 0 and dates else datetime.date.today().isoformat()

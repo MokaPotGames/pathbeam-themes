@@ -22,7 +22,8 @@ Anyone can make a theme and share it here; only using one needs Pathbeam Pro. To
      Light or dark, and animated, are worked out from the theme itself.
 
    A theme with a video can add a fourth, `preview.webp`: a short recording of the search window as it moves, which the gallery shows in place of the screenshot. See "Moving previews" below.
-5. **Open a pull request** with that folder, and tick the boxes in its description. Don't edit `README.md` or the pages in `categories`: they're made from the themes once yours is added.
+5. **Update the gallery:** run `python tools/pages.py` (Python 3.9 or later) and commit what it changes: `README.md`, `categories` and your theme's `README.md`. Don't edit those by hand. Uploading on the website? Skip this: a maintainer adds them before merging.
+6. **Open a pull request** with all of it, and tick the boxes in its description.
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
 
