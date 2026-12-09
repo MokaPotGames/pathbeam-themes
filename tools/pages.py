@@ -117,7 +117,9 @@ def browse(themes, up):
 
 
 def readme(themes):
-    return f'''# Pathbeam themes
+    return f'''<p align="center">
+  <img src="images/banner.png" width="100%" alt="Pathbeam Themes">
+</p>
 
 Community themes for [Pathbeam](https://pathbeam.app), the search bar for Windows. Download one and import it, or share your own.
 

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pathbeam Themes banner</title>
+<!--
+  The README's banner: a slice of each theme's screenshot, dimmed, with Pathbeam's logo on top,
+  drawn like MokaPotGames/Pathbeam's banner. Render it to images/banner.png at 1920x384:
+  msedge --headless --hide-scrollbars --force-device-scale-factor=1 --window-size=1920,384
+         --allow-file-access-from-files --screenshot=images/banner.png tools/banner.html
+-->
+<style>
+  html, body { margin: 0; width: 1920px; height: 384px; overflow: hidden; background: #070b14; }
+  .art { position: relative; width: 1920px; height: 384px; overflow: hidden; }
+  .strip { position: absolute; inset: 0; background-repeat: no-repeat; background-size: auto 440px; }
+  .strip::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.04); }
+  .dim {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(38% 80% at 50% 50%, rgb(6 10 20 / 0.85), rgb(6 10 20 / 0.55) 60%, rgb(6 10 20 / 0.1) 100%),
+      linear-gradient(rgb(6 10 20 / 0.3), rgb(6 10 20 / 0.3));
+  }
+  .name {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 18px;
+    font: 600 70px/1 'Segoe UI Variable Display', 'Segoe UI', sans-serif; letter-spacing: -0.02em; color: #f3f6fb;
+    text-shadow: 0 2px 24px rgb(0 0 0 / 0.6);
+  }
+  .name svg { margin-left: -8px; filter: drop-shadow(0 2px 14px rgb(0 0 0 / 0.5)); }
+  .name span { color: #5fb0ff; }
+</style>
+</head>
+<body>
+<div class="art">
+    <div class="strip" style="clip-path: polygon(0.0px 0, 259.8px 0, 109.8px 384px, -150.0px 384px);
+      background-image: url('../themes/sakura/screenshot.png'); background-position: -81px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(258.8px 0, 518.5px 0, 368.5px 384px, 108.8px 384px);
+      background-image: url('../themes/aurora/screenshot.png'); background-position: 178px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(517.5px 0, 777.2px 0, 627.2px 384px, 367.5px 384px);
+      background-image: url('../themes/outrun/screenshot.png'); background-position: 436px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(776.2px 0, 1036.0px 0, 886.0px 384px, 626.2px 384px);
+      background-image: url('../themes/event-horizon/screenshot.png'); background-position: 695px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(1035.0px 0, 1294.8px 0, 1144.8px 384px, 885.0px 384px);
+      background-image: url('../themes/forge/screenshot.png'); background-position: 954px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(1293.8px 0, 1553.5px 0, 1403.5px 384px, 1143.8px 384px);
+      background-image: url('../themes/neon-rain/screenshot.png'); background-position: 1213px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(1552.5px 0, 1812.2px 0, 1662.2px 384px, 1402.5px 384px);
+      background-image: url('../themes/phosphor/screenshot.png'); background-position: 1472px -28px;"></div>
+    <div class="strip" style="clip-path: polygon(1811.2px 0, 2071.0px 0, 1921.0px 384px, 1661.2px 384px);
+      background-image: url('../themes/typewriter/screenshot.png'); background-position: 1730px -28px;"></div>
+  <div class="dim"></div>
+  <div class="name">
+    <svg width="88" height="88" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="26 44 308 308">
+  <defs>
+    <path id="f" d="M56 108C56 90 70 75.5 88 75.5H158C171 75.5 180 82 187 92.5L194.5 104C196 106.5 198 108 201 108H294C312 108 326.5 122 326.5 140V280C326.5 298 312 312.5 294 312.5H88C70 312.5 56 298 56 280Z"/>
+    <path id="b" d="M-2 212.8 306.5 166.4V202.1L-2 317.6Z"/>
+    <clipPath id="c"><use href="#f"/></clipPath>
+    <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="72" y1="298" x2="294" y2="120"><stop stop-color="#087eff"/><stop offset=".26" stop-color="#1b90ff"/><stop offset=".56" stop-color="#349ffc"/><stop offset="1" stop-color="#50b7ff"/></linearGradient>
+    <radialGradient id="i"><stop stop-color="#0d1b28"/><stop offset=".9" stop-color="#0c1824"/><stop offset="1" stop-color="#0b1622"/></radialGradient>
+    <linearGradient id="o" gradientUnits="userSpaceOnUse" x1="0" y1="280" x2="56" y2="255"><stop stop-color="#103d69"/><stop offset="1" stop-color="#1b5790"/></linearGradient>
+    <linearGradient id="l" gradientUnits="userSpaceOnUse" x1="120" y1="239" x2="301" y2="176"><stop stop-color="#40a7fe"/><stop offset=".23" stop-color="#53b4fe"/><stop offset=".57" stop-color="#91d3fe"/><stop offset=".85" stop-color="#daf2ff"/><stop offset="1" stop-color="#fbfdff"/></linearGradient>
+  </defs>
+  <use href="#b" fill="url(#o)"/>
+  <use href="#f" fill="url(#r)"/>
+  <path fill="url(#i)" d="M76.5 109C76.5 102 82 96.5 89 96.5H158C163 96.5 166.5 98.5 169.5 103L180.5 120.5Q186.5 129 197 129H293.5C301 129 306.5 134.5 306.5 142V279C306.5 286 301 292 293.5 292H89C82 292 76.5 286 76.5 279Z"/>
+  <g clip-path="url(#c)"><use href="#b" fill="url(#l)"/></g>
+</svg>
+    Pathbeam <span>Themes</span>
+  </div>
+</div>
+</body>
+</html>
