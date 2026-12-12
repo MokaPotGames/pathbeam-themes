@@ -33,7 +33,9 @@
     "borderEnd": "#A78BFA",
     "borderFlow": true,
     "glow": "#B35CFFC0",
-    "glowSize": 18
+    "glowSize": 34,
+    "glowStyle": "custom",
+    "glowEffect": "// Aurora: the background carried on past search. Its night sky and northern lights spill out\n// round the window from the video itself, so they move with it, softening and fading as they go;\n// the light reaches further than the dark sky.\n// knob reach \"Reach\" 80\n// knob soften \"Soften\" 50\n// knob light \"Light\" 80\n\nfloat4 Effect(Edge e)\n{\n    float spread = e.d * lerp(.1, .6, e.knobs.y);\n    float4 c = Background(e.pos) * .4;\n    c += Background(e.pos + float2(spread, 0)) * .15;\n    c += Background(e.pos - float2(spread, 0)) * .15;\n    c += Background(e.pos + float2(0, spread)) * .15;\n    c += Background(e.pos - float2(0, spread)) * .15;\n    float light = dot(c.rgb, float3(.3, .6, .1));\n    float far = e.reach * lerp(.2, .6, e.knobs.x);\n    float a = c.a * (exp(-e.d / (far * .5)) * .85 + saturate(light * 3) * exp(-e.d / far) * e.knobs.z);\n    return float4(c.rgb * (1 + light * e.knobs.z), saturate(a));\n}\n"
   },
   "searchBox": {
     "prompt": "",

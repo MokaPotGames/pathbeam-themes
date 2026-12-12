@@ -34,7 +34,9 @@
     "borderEnd": "#00E5FF",
     "borderFlow": true,
     "glow": "#CCFF2E97",
-    "glowSize": 20
+    "glowSize": 20,
+    "glowStyle": "custom",
+    "glowEffect": "// Light trails: a pink and a cyan light racing round search in lanes just off its edge, in\n// opposite directions, each drawing a thin trail of light behind it.\n// knob trails \"Racers\" 30\n// knob length \"Trail length\" 55\n// knob lanes \"Lane gap\" 50\n\n#define LOOP (64.0 / 1.4)\n\nfloat4 Effect(Edge e)\n{\n    float n = 1 + floor(e.knobs.x * 2.99);\n    float laps = round(LOOP / 5);\n    float span = e.P / n;\n    float len = span * lerp(.3, 1, e.knobs.y);\n    float width = 1 + e.glow * .05;\n    float3 pink = float3(1, .18, .59), cyan = float3(0, .9, 1);\n    float3 rgb = 0;\n    float alpha = 0;\n    [unroll] for (int k = 0; k < 2; k++)\n    {\n        float way = k == 0 ? 1 : -1;\n        // How far behind its racer this place is, along the edge.\n        float behind = frac(((e.time * laps / LOOP) * way - e.s / e.P * way + k * .5) * n) / n * e.P;\n        float lane = e.glow * lerp(.2, .35, k) * lerp(.6, 1.6, e.knobs.z);\n        float off = e.d - lane;\n        float trail = exp(-behind / len * 3);\n        float stroke = exp(-off * off / (width * width)) * trail;\n        float halo = exp(-abs(off) / (e.glow * .3)) * trail * .55;\n        float head = exp(-(behind * behind + off * off) / pow(e.glow * .5, 2)) * 1.4;\n        float3 c = k == 0 ? pink : cyan;\n        float a = saturate(stroke + halo + head * 1.5);\n        rgb += lerp(c, 1, saturate(head * 1.2 + stroke * .35)) * a;\n        alpha += a;\n    }\n    float base = exp(-e.d / (e.glow * .5)) * .14;\n    rgb += lerp(pink, cyan, e.uv.x) * base;\n    alpha += base;\n    return float4(rgb / max(alpha, 1e-4), saturate(alpha));\n}\n"
   },
   "searchBox": {
     "prompt": "▶",

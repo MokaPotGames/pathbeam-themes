@@ -29,6 +29,18 @@ OPEN_MOTIONS = ['standard', 'fade', 'slide', 'pop']
 SELECTION_MOTIONS = ['instant', 'slide']
 SPEEDS = ['fast', 'standard', 'slow']
 MAX_GLOW = 40
+# A glow can be soft, fire, lightning or the theme's own effect: code that runs on the graphics
+# card, which a reviewer reads before the theme is accepted.
+GLOW_STYLES = ['soft', 'fire', 'lightning', 'custom']
+GLOW_SPEED = (25, 300)
+MAX_GLOW_SETTINGS = 16
+GLOW_SETTING = re.compile(r'^[A-Za-z][A-Za-z0-9]{0,19}$')
+MAX_EFFECT = 32 * 1024
+# A frame round the search window: a picture cut into nine pieces, and a picture for its corners.
+FRAME_FIELDS = {'picture', 'slice', 'width', 'outside', 'edges', 'ornament', 'ornamentSize', 'ornamentOutside', 'ornamentCorners', 'glow'}
+FRAME_EDGES = ['stretch', 'repeat']
+ORNAMENT_CORNERS = ['all', 'top', 'bottom', 'topleft']
+GLOW_LAYERS = ['behind', 'front']
 MAX_PROMPT = 4
 MAX_PLACEHOLDER = 60
 PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/bmp': b'BM'}
@@ -125,6 +137,86 @@ def optional_color(value):
 def choice(problems, where, value, choices):
     if not isinstance(value, str) or value.lower() not in choices:
         problems.append(f'{where} must be one of {", ".join(choices)}')
+
+
+def check_glow(problems, where, window):
+    """The glow's style, speed and sliders, and the theme's own effect, which a reviewer reads."""
+    style = window.get('glowStyle')
+    if style is not None:
+        choice(problems, f'{where}: searchWindow."glowStyle"', style, GLOW_STYLES)
+    if 'glowSpeed' in window:
+        number(problems, f'{where}: searchWindow."glowSpeed"', window['glowSpeed'], *GLOW_SPEED)
+    settings = window.get('glowSettings')
+    if settings is not None:
+        if not isinstance(settings, dict) or len(settings) > MAX_GLOW_SETTINGS or any(not GLOW_SETTING.match(str(k)) for k in settings):
+            problems.append(f'{where}: searchWindow."glowSettings" must name up to {MAX_GLOW_SETTINGS} sliders (letters and digits) with values from 0 to 100')
+        else:
+            for key, value in settings.items():
+                number(problems, f'{where}: searchWindow.glowSettings."{key}"', value, 0, 100)
+    effect = window.get('glowEffect')
+    if effect is not None:
+        if not isinstance(effect, str) or not effect.strip():
+            problems.append(f'{where}: searchWindow."glowEffect" must be the effect\'s code')
+        elif len(effect) > MAX_EFFECT:
+            problems.append(f'{where}: searchWindow."glowEffect" is over 32 KB')
+        elif 'Effect(' not in effect:
+            problems.append(f'{where}: searchWindow."glowEffect" must have a float4 Effect(Edge e) function')
+        else:
+            if str(style).lower() != 'custom':
+                NOTES.append(f'{where}: it has effect code, but "glowStyle" isn\'t "custom", so Pathbeam won\'t draw it')
+            NOTES.append(f'{where}: it has an effect of its own ({len(effect.splitlines())} lines); a reviewer reads its code before it\'s accepted')
+
+
+def check_frame(problems, where, frame):
+    """A frame round the search window: its pictures inside the file, and its sizes within Pathbeam's."""
+    here = f'{where}: searchWindow.frame'
+    if not isinstance(frame, dict):
+        problems.append(f'{here} must be an object')
+        return
+    if set(frame) - FRAME_FIELDS:
+        problems.append(f'{here} doesn\'t take "{", ".join(sorted(set(frame) - FRAME_FIELDS))}"')
+    for key in ('picture', 'ornament'):
+        if frame.get(key):
+            check_still(problems, f'{here}."{key}"', frame[key])
+    if 'slice' in frame:
+        number(problems, f'{here}."slice"', frame['slice'], 1, 512)
+    width = frame.get('width', 16)
+    if 'width' in frame:
+        number(problems, f'{here}."width"', width, 4, 96)
+    if 'outside' in frame:
+        number(problems, f'{here}."outside"', frame['outside'], 0, width if isinstance(width, (int, float)) and not isinstance(width, bool) else 96)
+    if 'edges' in frame:
+        choice(problems, f'{here}."edges"', frame['edges'], FRAME_EDGES)
+    size = frame.get('ornamentSize', 64)
+    if 'ornamentSize' in frame:
+        number(problems, f'{here}."ornamentSize"', size, 16, 320)
+    if 'ornamentOutside' in frame:
+        most = min(160, size) if isinstance(size, (int, float)) and not isinstance(size, bool) else 160
+        number(problems, f'{here}."ornamentOutside"', frame['ornamentOutside'], 0, most)
+    if 'ornamentCorners' in frame:
+        choice(problems, f'{here}."ornamentCorners"', frame['ornamentCorners'], ORNAMENT_CORNERS)
+    if 'glow' in frame:
+        choice(problems, f'{here}."glow"', frame['glow'], GLOW_LAYERS)
+
+
+def check_still(problems, where, picture):
+    """A still picture inside the file: PNG, JPEG, GIF or BMP, up to 10 MB."""
+    match = re.match(r'^data:([a-z0-9/]+);base64,(.*)$', picture, re.S) if isinstance(picture, str) else None
+    if not match:
+        problems.append(f'{where} must be a picture inside the file (Pathbeam\'s Export does this)')
+        return
+    if match.group(1) not in PICTURE_TYPES:
+        problems.append(f'{where} must be a PNG, JPEG, GIF or BMP picture; a frame doesn\'t play')
+        return
+    try:
+        data = base64.b64decode(match.group(2), validate=True)
+    except binascii.Error:
+        problems.append(f'{where} isn\'t readable')
+        return
+    if not data.startswith(PICTURE_TYPES[match.group(1)]):
+        problems.append(f'{where} isn\'t the type it says ({match.group(1)})')
+    if len(data) > MAX_PICTURE:
+        problems.append(f'{where} is over 10 MB')
 
 
 def check_picture(problems, where, part, window, shared=False):
@@ -373,6 +465,9 @@ def check_theme(folder, problems):
                 problems.append(f'{where}: searchWindow."{key}" must be true or false')
         if 'glowSize' in window:
             number(problems, f'{where}: searchWindow."glowSize"', window['glowSize'], 0, MAX_GLOW)
+        check_glow(problems, where, window)
+        if 'frame' in window:
+            check_frame(problems, where, window['frame'])
         if 'transparency' in window:
             choice(problems, f'{where}: searchWindow."transparency"', window['transparency'], TRANSPARENCY)
         if 'opacity' in window:
@@ -409,8 +504,10 @@ def check_theme(folder, problems):
             problems.append(f'{where}: "{part}" must be an object with "picture", "pictureDim" and "pictureBlur"')
         else:
             check_picture(problems, where, part, theme[part], shared=True)
-            if set(theme[part]) - {'picture', 'pictureDim', 'pictureBlur'}:
-                problems.append(f'{where}: "{part}" has only "picture", "pictureDim" and "pictureBlur"')
+            if 'frame' in theme[part] and not isinstance(theme[part]['frame'], bool):
+                problems.append(f'{where}: {part}."frame" must be true or false')
+            if set(theme[part]) - {'picture', 'pictureDim', 'pictureBlur', 'frame'}:
+                problems.append(f'{where}: "{part}" has only "picture", "pictureDim", "pictureBlur" and "frame"')
     # Its name comes from info.json: the download is given it.
     if 'name' in theme and (not isinstance(theme['name'], str) or len(theme['name']) > 60):
         problems.append(f'{where}: "name" must be text of up to 60 characters')
