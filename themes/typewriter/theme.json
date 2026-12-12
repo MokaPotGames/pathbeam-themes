@@ -10,7 +10,11 @@
     "buttons": "#1E1B16",
     "buttonText": "#F5F0E6",
     "selection": "#E2D6BC",
-    "selectedText": "#1E1B16"
+    "selectedText": "#1E1B16",
+    "match": "#B3261E",
+    "caret": "#B3261E",
+    "divider": "#1E1B16",
+    "scrollbar": "#1E1B16"
   },
   "font": {
     "family": "Courier New",
@@ -25,11 +29,22 @@
     "shadow": "soft",
     "picture": "",
     "pictureDim": 40,
-    "pictureBlur": 0
+    "pictureBlur": 0,
+    "transparency": "solid"
+  },
+  "searchBox": {
+    "prompt": "¶",
+    "placeholder": "Type here…",
+    "style": "underline"
   },
   "results": {
     "icons": false,
     "paths": true,
     "selection": "outline"
+  },
+  "motion": {
+    "open": "standard",
+    "selection": "instant",
+    "speed": "fast"
   }
 }

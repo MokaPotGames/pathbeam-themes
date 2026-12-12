@@ -19,6 +19,18 @@ CORNERS = ['sharp', 'slight', 'standard', 'round', 'pill']
 SPACING = ['compact', 'standard', 'roomy']
 SHADOWS = ['soft', 'strong']
 SELECTION = ['filled', 'outline', 'bar']
+# Newer settings, all optional: a theme without them looks as it always did.
+EXTRA_COLORS = ['match', 'folders', 'apps', 'files', 'caret', 'divider', 'scrollbar']
+TRANSPARENCY = ['settings', 'blur', 'clear', 'solid']
+POSITIONS = ['center', 'top', 'bottom']
+SEARCH_BOXES = ['plain', 'boxed', 'underline']
+ICON_STYLES = ['color', 'tinted', 'symbols']
+OPEN_MOTIONS = ['standard', 'fade', 'slide', 'pop']
+SELECTION_MOTIONS = ['instant', 'slide']
+SPEEDS = ['fast', 'standard', 'slow']
+MAX_GLOW = 40
+MAX_PROMPT = 4
+MAX_PLACEHOLDER = 60
 PICTURE_TYPES = {'image/png': b'\x89PNG', 'image/jpeg': b'\xff\xd8\xff', 'image/gif': b'GIF8', 'image/bmp': b'BM'}
 MAX_PICTURE = 10 * 1024 * 1024
 MAX_VIDEO = 12 * 1024 * 1024
@@ -104,6 +116,10 @@ def number(problems, where, value, low, high, step=1):
         problems.append(f'{where} is {value}; it must be from {low} to {high}')
     elif abs(value / step - round(value / step)) > 1e-9:
         problems.append(f'{where} is {value}; it must be a multiple of {step}')
+
+
+def optional_color(value):
+    return isinstance(value, str) and (value == '' or COLOR.match(value) is not None)
 
 
 def choice(problems, where, value, choices):
@@ -328,6 +344,11 @@ def check_theme(folder, problems):
         for key in COLORS:
             if not isinstance(colors.get(key), str) or not COLOR.match(colors[key]):
                 problems.append(f'{where}: colors."{key}" must be a colour such as #RRGGBB')
+        for key in EXTRA_COLORS:
+            if key in colors and not optional_color(colors[key]):
+                problems.append(f'{where}: colors."{key}" must be a colour such as #RRGGBB, or "" to follow the theme')
+        if set(colors) - set(COLORS) - set(EXTRA_COLORS):
+            problems.append(f'{where}: Pathbeam doesn\'t know colors."{", ".join(sorted(set(colors) - set(COLORS) - set(EXTRA_COLORS)))}"')
     font = theme.get('font')
     if not isinstance(font, dict) or not isinstance(font.get('family'), str) or not font['family'].strip():
         problems.append(f'{where}: font."family" is missing')
@@ -344,7 +365,43 @@ def check_theme(folder, problems):
             problems.append(f'{where}: searchWindow."border" must be a colour such as #RRGGBB, or "" for the theme\'s own')
         number(problems, f'{where}: searchWindow."borderThickness"', window.get('borderThickness'), 0, 6, 0.5)
         choice(problems, f'{where}: searchWindow."shadow"', window.get('shadow'), SHADOWS)
+        for key in ('borderEnd', 'glow'):
+            if key in window and not optional_color(window[key]):
+                problems.append(f'{where}: searchWindow."{key}" must be a colour such as #RRGGBB, or "" for the theme\'s own')
+        for key in ('borderFlow', 'footer'):
+            if key in window and not isinstance(window[key], bool):
+                problems.append(f'{where}: searchWindow."{key}" must be true or false')
+        if 'glowSize' in window:
+            number(problems, f'{where}: searchWindow."glowSize"', window['glowSize'], 0, MAX_GLOW)
+        if 'transparency' in window:
+            choice(problems, f'{where}: searchWindow."transparency"', window['transparency'], TRANSPARENCY)
+        if 'opacity' in window:
+            number(problems, f'{where}: searchWindow."opacity"', window['opacity'], 0, 100)
+        if 'position' in window:
+            choice(problems, f'{where}: searchWindow."position"', window['position'], POSITIONS)
         check_picture(problems, where, 'searchWindow', window)
+    box = theme.get('searchBox')
+    if box is not None:
+        if not isinstance(box, dict):
+            problems.append(f'{where}: "searchBox" must be an object with "prompt", "placeholder" and "style"')
+        else:
+            for key, most in (('prompt', MAX_PROMPT), ('placeholder', MAX_PLACEHOLDER)):
+                if key in box and (not isinstance(box[key], str) or len(box[key].strip()) > most or any(ord(c) < 32 for c in box[key])):
+                    problems.append(f'{where}: searchBox."{key}" must be text on one line of up to {most} characters')
+            if 'style' in box:
+                choice(problems, f'{where}: searchBox."style"', box['style'], SEARCH_BOXES)
+            if set(box) - {'prompt', 'placeholder', 'style'}:
+                problems.append(f'{where}: "searchBox" has only "prompt", "placeholder" and "style"')
+    motion = theme.get('motion')
+    if motion is not None:
+        if not isinstance(motion, dict):
+            problems.append(f'{where}: "motion" must be an object with "open", "selection" and "speed"')
+        else:
+            for key, choices in (('open', OPEN_MOTIONS), ('selection', SELECTION_MOTIONS), ('speed', SPEEDS)):
+                if key in motion:
+                    choice(problems, f'{where}: motion."{key}"', motion[key], choices)
+            if set(motion) - {'open', 'selection', 'speed'}:
+                problems.append(f'{where}: "motion" has only "open", "selection" and "speed"')
     for part in OTHER_WINDOWS:
         if part not in theme:
             continue
@@ -365,7 +422,12 @@ def check_theme(folder, problems):
             if not isinstance(results.get(key), bool):
                 problems.append(f'{where}: results."{key}" must be true or false')
         choice(problems, f'{where}: results."selection"', results.get('selection'), SELECTION)
-    known = {'name', 'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'results'} | set(OTHER_WINDOWS)
+        if 'iconStyle' in results:
+            choice(problems, f'{where}: results."iconStyle"', results['iconStyle'], ICON_STYLES)
+        rows = results.get('rows', 0)
+        if isinstance(rows, bool) or not isinstance(rows, int) or not (rows == 0 or 3 <= rows <= 12):
+            problems.append(f'{where}: results."rows" must be 0 (as many as fit) or from 3 to 12')
+    known = {'name', 'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'searchBox', 'results', 'motion'} | set(OTHER_WINDOWS)
     if set(theme) - known:
         problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
     pictures = [theme.get(part, {}).get('picture') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
