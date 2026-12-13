@@ -28,6 +28,8 @@ ICON_STYLES = ['color', 'tinted', 'symbols']
 OPEN_MOTIONS = ['standard', 'fade', 'slide', 'pop']
 SELECTION_MOTIONS = ['instant', 'slide']
 SPEEDS = ['fast', 'standard', 'slow']
+ENLARGE_MOTIONS = ['smooth', 'snappy']
+GROWS = ['right', 'center', 'left']
 MAX_GLOW = 40
 # A glow can be soft, fire, lightning or the theme's own effect: code that runs on the graphics
 # card, which a reviewer reads before the theme is accepted.
@@ -64,8 +66,8 @@ SMALL_VIDEO = 4 * 1024 * 1024
 SMALL_PICTURE = 1024 * 1024
 SMALL_VIDEO_SIZE = (1280, 720)
 SMALL_VIDEO_SECONDS = 30
-MAX_PREVIEW = 2 * 1024 * 1024
-SMALL_PREVIEW = 1536 * 1024
+MAX_PREVIEW = 3 * 1024 * 1024
+SMALL_PREVIEW = 2 * 1024 * 1024
 NOTES = []
 # Quick actions and the folder menu can have pictures of their own, or the search window's.
 OTHER_WINDOWS = ['quickActions', 'folderMenu']
@@ -165,6 +167,28 @@ def check_glow(problems, where, window):
             if str(style).lower() != 'custom':
                 NOTES.append(f'{where}: it has effect code, but "glowStyle" isn\'t "custom", so Pathbeam won\'t draw it')
             NOTES.append(f'{where}: it has an effect of its own ({len(effect.splitlines())} lines); a reviewer reads its code before it\'s accepted')
+
+
+def check_background(problems, where, window, part='searchWindow'):
+    """A window's own effect for its background, under its rows, which a reviewer reads."""
+    settings = window.get('backgroundSettings')
+    if settings is not None:
+        if not isinstance(settings, dict) or len(settings) > MAX_GLOW_SETTINGS or any(not GLOW_SETTING.match(str(k)) for k in settings):
+            problems.append(f'{where}: {part}."backgroundSettings" must name up to {MAX_GLOW_SETTINGS} sliders (letters and digits) with values from 0 to 100')
+        else:
+            for key, value in settings.items():
+                number(problems, f'{where}: {part}.backgroundSettings."{key}"', value, 0, 100)
+    effect = window.get('backgroundEffect')
+    if effect is None or effect == '':
+        return
+    if not isinstance(effect, str) or not effect.strip():
+        problems.append(f'{where}: {part}."backgroundEffect" must be the effect\'s code')
+    elif len(effect) > MAX_EFFECT:
+        problems.append(f'{where}: {part}."backgroundEffect" is over 32 KB')
+    elif 'Effect(' not in effect:
+        problems.append(f'{where}: {part}."backgroundEffect" must have a float4 Effect(Surface s) function')
+    else:
+        NOTES.append(f'{where}: {"it draws search" if part == "searchWindow" else f"its {part}"}\'s background with an effect of its own ({len(effect.splitlines())} lines); a reviewer reads its code before it\'s accepted')
 
 
 def check_frame(problems, where, frame):
@@ -268,7 +292,7 @@ def check_picture(problems, where, part, window, shared=False):
 
 
 def check_preview(path, here, problems):
-    """An animated WebP of the search window, at least 600 pixels wide and under 2 MB."""
+    """An animated WebP of the search window, at least 600 pixels wide and under 3 MB."""
     with open(path, 'rb') as f:
         data = f.read(MAX_PREVIEW + 1)
     where = f'{here}/preview.webp'
@@ -283,9 +307,9 @@ def check_preview(path, here, problems):
     if width < 600:
         problems.append(f'{where} is {width} pixels wide; make it at least 600 (760 is what the gallery shows)')
     if len(data) > MAX_PREVIEW:
-        problems.append(f'{where} is over 2 MB; see "Keep it small"')
+        problems.append(f'{where} is over 3 MB; see "Keep it small"')
     elif len(data) > SMALL_PREVIEW:
-        NOTES.append(f'{where} is {megabytes(len(data))}; under 1.5 MB is easier to approve (see "Keep it small")')
+        NOTES.append(f'{where} is {megabytes(len(data))}; under 2 MB is easier to approve (see "Keep it small")')
 
 
 def megabytes(size):
@@ -466,6 +490,7 @@ def check_theme(folder, problems):
         if 'glowSize' in window:
             number(problems, f'{where}: searchWindow."glowSize"', window['glowSize'], 0, MAX_GLOW)
         check_glow(problems, where, window)
+        check_background(problems, where, window)
         if 'frame' in window:
             check_frame(problems, where, window['frame'])
         if 'transparency' in window:
@@ -490,13 +515,14 @@ def check_theme(folder, problems):
     motion = theme.get('motion')
     if motion is not None:
         if not isinstance(motion, dict):
-            problems.append(f'{where}: "motion" must be an object with "open", "selection" and "speed"')
+            problems.append(f'{where}: "motion" must be an object with "open", "selection", "speed", "enlarge" and "grow"')
         else:
-            for key, choices in (('open', OPEN_MOTIONS), ('selection', SELECTION_MOTIONS), ('speed', SPEEDS)):
+            for key, choices in (('open', OPEN_MOTIONS), ('selection', SELECTION_MOTIONS), ('speed', SPEEDS),
+                                 ('enlarge', ENLARGE_MOTIONS), ('grow', GROWS)):
                 if key in motion:
                     choice(problems, f'{where}: motion."{key}"', motion[key], choices)
-            if set(motion) - {'open', 'selection', 'speed'}:
-                problems.append(f'{where}: "motion" has only "open", "selection" and "speed"')
+            if set(motion) - {'open', 'selection', 'speed', 'enlarge', 'grow'}:
+                problems.append(f'{where}: "motion" has only "open", "selection", "speed", "enlarge" and "grow"')
     for part in OTHER_WINDOWS:
         if part not in theme:
             continue
@@ -504,10 +530,13 @@ def check_theme(folder, problems):
             problems.append(f'{where}: "{part}" must be an object with "picture", "pictureDim" and "pictureBlur"')
         else:
             check_picture(problems, where, part, theme[part], shared=True)
-            if 'frame' in theme[part] and not isinstance(theme[part]['frame'], bool):
-                problems.append(f'{where}: {part}."frame" must be true or false')
-            if set(theme[part]) - {'picture', 'pictureDim', 'pictureBlur', 'frame'}:
-                problems.append(f'{where}: "{part}" has only "picture", "pictureDim", "pictureBlur" and "frame"')
+            for flag in ('frame', 'sameAsSearch'):
+                if flag in theme[part] and not isinstance(theme[part][flag], bool):
+                    problems.append(f'{where}: {part}."{flag}" must be true or false')
+            # Its own background effect, or search's ("sameAsSearch").
+            check_background(problems, where, theme[part], part)
+            if set(theme[part]) - {'picture', 'pictureDim', 'pictureBlur', 'frame', 'sameAsSearch', 'backgroundEffect', 'backgroundSettings'}:
+                problems.append(f'{where}: "{part}" has only "picture", "pictureDim", "pictureBlur", "frame", "sameAsSearch", "backgroundEffect" and "backgroundSettings"')
     # Its name comes from info.json: the download is given it.
     if 'name' in theme and (not isinstance(theme['name'], str) or len(theme['name']) > 60):
         problems.append(f'{where}: "name" must be text of up to 60 characters')
@@ -528,8 +557,11 @@ def check_theme(folder, problems):
     if set(theme) - known:
         problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
     pictures = [theme.get(part, {}).get('picture') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
-    if 'preview.webp' in files and not any(isinstance(p, str) and p.startswith('data:video/') for p in pictures):
-        problems.append(f'{here}/preview.webp: only themes with a video have a moving preview; screenshot.png shows this one')
+    # A video, or an effect of its own (round search, or behind any window), moves.
+    effects = [theme.get('searchWindow', {}).get('glowEffect')] + [theme.get(part, {}).get('backgroundEffect') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
+    moves = any(isinstance(p, str) and p.startswith('data:video/') for p in pictures) or any(isinstance(e, str) and e.strip() for e in effects)
+    if 'preview.webp' in files and not moves:
+        problems.append(f'{here}/preview.webp: only themes with a video or an effect of their own have a moving preview; screenshot.png shows this one')
 
 
 def check_commits(span, problems):

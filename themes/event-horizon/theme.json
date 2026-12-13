@@ -59,6 +59,8 @@
   "motion": {
     "open": "pop",
     "selection": "slide",
-    "speed": "standard"
+    "speed": "standard",
+    "enlarge": "smooth",
+    "grow": "center"
   }
 }

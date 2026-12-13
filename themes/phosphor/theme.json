@@ -69,6 +69,8 @@
   "motion": {
     "open": "slide",
     "selection": "instant",
-    "speed": "fast"
+    "speed": "fast",
+    "enlarge": "snappy",
+    "grow": "right"
   }
 }

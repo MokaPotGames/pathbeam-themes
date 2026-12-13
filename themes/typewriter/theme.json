@@ -56,7 +56,9 @@
   "motion": {
     "open": "standard",
     "selection": "instant",
-    "speed": "fast"
+    "speed": "fast",
+    "enlarge": "snappy",
+    "grow": "right"
   },
   "quickActions": {
     "picture": "",

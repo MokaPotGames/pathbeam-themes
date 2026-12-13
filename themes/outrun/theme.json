@@ -61,6 +61,8 @@
   "motion": {
     "open": "slide",
     "selection": "slide",
-    "speed": "fast"
+    "speed": "fast",
+    "enlarge": "smooth",
+    "grow": "center"
   }
 }

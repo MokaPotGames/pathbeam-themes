@@ -1,0 +1,83 @@
+{
+  "name": "Still Water",
+  "pathbeamTheme": 1,
+  "shading": "dark",
+  "colors": {
+    "background": "#0A2830",
+    "backgroundBlend": "#0E3E4A",
+    "text": "#EAF8FA",
+    "secondaryText": "#A6CDD4",
+    "accent": "#6AD8E4",
+    "buttons": "#2A8E9E",
+    "buttonText": "#FFFFFF",
+    "selection": "#4058C8D6",
+    "selectedText": "#FFFFFF",
+    "match": "#8CEBF3",
+    "caret": "#8CEBF3",
+    "divider": "#3358C8D6",
+    "scrollbar": "#66A6CDD4"
+  },
+  "font": {
+    "family": "Segoe UI",
+    "size": 100
+  },
+  "corners": "round",
+  "spacing": "roomy",
+  "searchWindow": {
+    "width": 860,
+    "border": "#6687DDE8",
+    "borderEnd": "",
+    "borderFlow": false,
+    "borderThickness": 1,
+    "shadow": "strong",
+    "glow": "#80CFF4F8",
+    "glowSize": 20,
+    "glowStyle": "soft",
+    "glowSpeed": 100,
+    "backgroundEffect": "// Still water: what's behind search seen through clear, deep water. Each letter typed, row moved\n// to, click and opening drops a ripple from the edges of what it was done to, the rings bounce off\n// search's walls, and the water swells slowly in between.\n// knob depth \"Ripple strength\" 60\n// knob tint \"Water colour\" 65\n// knob swell \"Swell\" 35\n// knob bounce \"Bounce\" 80\n\n// One ring at pos, d from the middle of what it came from (h: its size, as EventSizes), reach out\n// from its edge: the water's slope (xy) and height (z).\nfloat3 Ring(float2 d, float4 h, float reach, float across, float strength)\n{\n    float2 q = abs(d) - h.xy;\n    float2 m = max(q, 0);\n    float in1 = rsqrt(dot(m, m) + 1e-4);\n    float x = (1 / in1 + min(max(q.x, q.y), 0) - h.z - reach) * across;\n    float xx = x * x;\n    float k = strength * exp(-xx);\n    return float3((x * (4 * xx - 6) * k * across * in1) * (d < 0 ? -m : m), (1 - 2 * xx) * k);\n}\n\n// The rings from the last things done, kept inside search: each wall sends a ring back as a mirror\n// would, as if it came from the thing done mirrored across that wall, a little weaker (bounce).\nfloat3 Water(float2 pos, float2 size, float speed, float width, float life, float bounce)\n{\n    float3 water = 0;\n    float across = 1 / width, fading = 1 / life;\n    [loop] for (int i = 0; i < EVENTS; i++)\n    {\n        float4 p = Events[i], h = EventSizes[i];\n        float age = Time - p.z;\n        float fade = saturate(1 - age * fading);\n        // Only the rings still moving cost anything.\n        [branch] if (fade > 0)\n        {\n            float reach = age * speed, k = fade * fade, back = k * bounce;\n            float2 d = pos - p.xy;\n            water += Ring(d, h, reach, across, k);\n            water += Ring(float2(pos.x + p.x, d.y), h, reach, across, back);\n            water += Ring(float2(pos.x + p.x - 2 * size.x, d.y), h, reach, across, back);\n            water += Ring(float2(d.x, pos.y + p.y), h, reach, across, back);\n            water += Ring(float2(d.x, pos.y + p.y - 2 * size.y), h, reach, across, back);\n        }\n    }\n    return water;\n}\n\nfloat4 Effect(Surface s)\n{\n    float3 w = Water(s.pos, s.size, 280, 14, 2.6, s.knobs.w);\n    float t = s.time;\n    // A slow swell: waves crossing each other.\n    float2 swell = float2(sin(s.pos.y * .018 + t * .9) + sin((s.pos.x + s.pos.y) * .011 - t * .6),\n                          cos(s.pos.x * .016 + t * .8) + cos((s.pos.x - s.pos.y) * .013 + t * 1.1)) * s.knobs.z * 3;\n    float2 bend = w.xy * 30 * s.knobs.x + swell;\n    // Light splits a little as it bends.\n    float3 under = float3(Behind(s.pos + bend * 1.08).r, Behind(s.pos + bend).g, Behind(s.pos + bend * .92).b);\n    float3 c = lerp(under, Fill(s.pos).rgb, .3 + .6 * s.knobs.y);\n    // Light off the rings' slopes, brighter on their crests.\n    float3 n = normalize(float3(-w.xy * 12, 1));\n    float glint = pow(saturate(dot(n, normalize(float3(-.4, -.6, .7)))), 48);\n    c += glint * .55 + max(w.z, 0) * .05;\n    // The rim catching the light.\n    c += float3(.5, .8, .9) * .18 * saturate(1 - s.edge / 1.5);\n    return float4(c, 1);\n}\n",
+    "backgroundSettings": {
+      "depth": 60,
+      "tint": 65,
+      "swell": 35,
+      "bounce": 80
+    },
+    "transparency": "solid",
+    "opacity": 60,
+    "position": "center",
+    "footer": true,
+    "picture": "",
+    "pictureDim": 40,
+    "pictureBlur": 0
+  },
+  "searchBox": {
+    "prompt": "",
+    "placeholder": "Search…",
+    "style": "plain"
+  },
+  "quickActions": {
+    "picture": "",
+    "pictureDim": 40,
+    "pictureBlur": 0,
+    "sameAsSearch": true
+  },
+  "folderMenu": {
+    "picture": "",
+    "pictureDim": 40,
+    "pictureBlur": 0,
+    "sameAsSearch": true
+  },
+  "results": {
+    "icons": true,
+    "paths": true,
+    "selection": "filled",
+    "iconStyle": "color",
+    "rows": 0
+  },
+  "motion": {
+    "open": "standard",
+    "selection": "instant",
+    "speed": "standard",
+    "enlarge": "smooth",
+    "grow": "center"
+  }
+}

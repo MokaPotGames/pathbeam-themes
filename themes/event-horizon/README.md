@@ -4,7 +4,7 @@
 
 Violet, an extra-wide window with no border, outlined selection and a black hole.
 
-<img src="screenshot.png" width="760" alt="Pathbeam's search window in the Event Horizon theme">
+<img src="preview.webp" width="760" alt="Pathbeam's search window in the Event Horizon theme">
 
 **[Download Event Horizon](https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json)** (0.2 MB), then in Pathbeam: **Settings → Appearance → Custom → My themes → Import…**.
 

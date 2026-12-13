@@ -21,7 +21,7 @@ Anyone can make a theme and share it here; only using one needs Pathbeam Pro. To
 
      Light or dark, and animated, are worked out from the theme itself.
 
-   A theme with a video can add a fourth, `preview.webp`: a short recording of the search window as it moves, which the gallery shows in place of the screenshot. See "Moving previews" below.
+   A theme with a video or an effect of its own can add a fourth, `preview.webp`: a short recording of the search window as it moves, which the gallery shows in place of the screenshot. See "Moving previews" below.
 5. **Update the gallery:** run `python tools/pages.py` (Python 3.9 or later) and commit what it changes: `README.md`, `categories` and your theme's `README.md`. Don't edit those by hand. Uploading on the website? Skip this: a maintainer adds them before merging.
 6. **Open a pull request** with all of it, and tick the boxes in its description.
 
@@ -60,13 +60,21 @@ The check notes anything over these sizes, without failing.
 
 ## Moving previews
 
-For a theme with a video, a moving preview shows it off far better than a screenshot. Record Pathbeam's search window with something typed in it (Windows' Snipping Tool records video), as long as your loop, then make an animated WebP 760 pixels wide, under 1.5 MB:
+For a theme with a video or an effect of its own, a moving preview shows it off far better than a screenshot. Record Pathbeam's search window with something typed in it (Windows' Snipping Tool records video), as long as your loop, then make an animated WebP 760 pixels wide, under 2 MB:
 
 ```
 ffmpeg -i recording.mp4 -vf "fps=20,scale=760:-2" -c:v libwebp_anim -q:v 70 -loop 0 -an preview.webp
 ```
 
-Crop the recording to the window first. If it's too big, lower `-q:v` or the frame rate. The check accepts up to 2 MB.
+Crop the recording to the window first. If it's too big, lower `-q:v` or the frame rate. The check accepts up to 3 MB.
+
+## Effects
+
+A theme can carry code of its own: a glow drawn round the search window, and a background drawn under its rows (and under quick actions' and the folder menu's). Write it in Pathbeam's Theme editor, under **Border and glow → Glow style → Your own** or **Search window → Background effect**: it compiles as you type, and the code window lists everything an effect can use. An effect can answer what people do in search, such as typing or moving through results.
+
+[Still Water](themes/still-water) is an example to read: its background shows the screen through water, and sends ripples from what you type, move to and click, bouncing off the window's edges.
+
+Keep effects light: one that draws too slowly is turned off. A person reads every effect's code before a theme is added.
 
 ## What's checked
 
@@ -75,7 +83,7 @@ A check runs on every pull request. It makes sure the theme is one Pathbeam read
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB and no bigger than 1920×1080, inside the file (the whole file under 64 MB);
 - the font comes with Windows, or `info.json` links to a free download, and there are no font files;
-- the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 2 MB, for a theme with a video.
+- the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 3 MB, for a theme with a video or an effect of its own.
 
 It also notes anything bigger than "Keep it small" suggests. Notes don't stop a theme being added.
 

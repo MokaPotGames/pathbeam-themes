@@ -65,6 +65,8 @@
   "motion": {
     "open": "fade",
     "selection": "slide",
-    "speed": "slow"
+    "speed": "slow",
+    "enlarge": "smooth",
+    "grow": "center"
   }
 }
