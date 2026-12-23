@@ -2,13 +2,13 @@
 
 Anyone can make a theme and share it here, and from Pathbeam 1.3.0 anyone can use one: themes no longer need Pathbeam Pro. To share yours:
 
-1. **Make it.** In Pathbeam, open **Settings → Appearance → Custom**, then the **Theme editor**, and set it up: colours, font, corners, spacing, the search window, a picture or MP4 video behind it (and behind quick actions and the folder menu, if you like), and how results look.
+1. **Make it.** In Pathbeam, open **Settings → Appearance → Custom**, then the **Theme editor**, and set it up: colours, font, corners, spacing, the search window, a picture or MP4 video behind it (and behind quick actions and the folder menu, if you like), and how results look. Making it with an AI assistant is fine too.
 2. **Export it.** Back in Settings, choose **Export…** beside **My themes**. The file it saves has everything in it, pictures and videos included.
-3. **Take a screenshot** of Pathbeam's search window with something typed in it, so people can see the theme in use. Crop it to the window, as a PNG.
+3. **Take a screenshot** of Pathbeam's search window with something typed in it, so people can see the theme in use. Crop it close, keeping everything the theme draws, such as a glow or a frame around the window, and save it as a PNG. It's public, so check what it shows first: see "Keep your files private" below.
 4. **Add a folder** named after your theme, in lowercase with hyphens (`themes/midnight-garden`), holding these three files:
    - `theme.json`: the exported file, unchanged;
    - `screenshot.png`: your screenshot, at least 600×300 and under 2 MB;
-   - `info.json`: your theme's name, your GitHub username, one sentence about it, and one or two styles from `minimal`, `retro`, `neon`, `nature`, `space`, `cozy`, `terminal` and `seasonal`:
+   - `info.json`: your theme's name, your GitHub username, one sentence about it, and one to three styles from the list below:
 
      ```json
      {
@@ -19,13 +19,42 @@ Anyone can make a theme and share it here, and from Pathbeam 1.3.0 anyone can us
      }
      ```
 
-     Light or dark, and animated, are worked out from the theme itself.
-
-   A theme with a video or an effect of its own can add a fourth, `preview.webp`: a short recording of the search window as it moves, which the gallery shows in place of the screenshot. See "Moving previews" below.
-5. **Update the gallery:** run `python tools/pages.py` (Python 3.9 or later) and commit what it changes: `README.md`, `categories` and your theme's `README.md`. Don't edit those by hand. Uploading on the website? Skip this: a maintainer adds them before merging.
-6. **Open a pull request** with all of it, and tick the boxes in its description.
+   A theme that moves, with a video or an effect, can add a fourth, `preview.webp`: a short recording of the search window, which the gallery shows in place of the screenshot. See "Moving previews" below.
+5. **Open a pull request** with that folder and nothing else, and fill in its description. Leave the gallery's pages alone: they update by themselves once your theme is added.
 
 You can do it all on GitHub's website: fork this repository, then **Add file → Upload files** in `themes`.
+
+A check runs on your pull request. The first time you share a theme, it waits until a maintainer starts it.
+
+## Styles
+
+People browse the gallery by style. Choose the one to three that fit best:
+
+| Style | For themes that are |
+| --- | --- |
+| `minimal` | plain and quiet |
+| `elegant` | refined: fine lines, serif fonts, gold on black |
+| `cozy` | warm and soft |
+| `cute` | playful and sweet |
+| `nature` | plants, water, weather, sky |
+| `seasonal` | for a holiday or a time of year |
+| `fantasy` | castles, magic, dragons, forges |
+| `sci-fi` | futuristic: spaceships, cyberpunk, holograms |
+| `space` | stars and planets |
+| `gaming` | in the spirit of a game, without its art or logos |
+| `retro` | from another decade |
+| `neon` | bright glowing colours on dark |
+| `terminal` | like a command line |
+| `abstract` | shapes, patterns and gradients |
+
+Light, dark and animated are worked out from the theme itself. Nothing fits? Choose the closest and say so in your pull request.
+
+## Keep your files private
+
+A screenshot or recording shows whatever search finds: file names, and folders with your Windows user name in them. Before you take one:
+
+- Make a folder with a few empty files that share a made-up word, such as `Orion report.docx` and `Orion launch.mp4`, somewhere without your name in its path, such as `C:\Demo`. Then search for that word.
+- Check the whole picture afterwards, including what's behind and around the window.
 
 ## Fonts
 
@@ -60,13 +89,13 @@ The check notes anything over these sizes, without failing.
 
 ## Moving previews
 
-For a theme with a video or an effect of its own, a moving preview shows it off far better than a screenshot. Record Pathbeam's search window with something typed in it (Windows' Snipping Tool records video), as long as your loop, then make an animated WebP 760 pixels wide, under 2 MB:
+For a theme with a video or an effect, a moving preview shows it off far better than a screenshot. Record Pathbeam's search window (Windows' Snipping Tool records video) for 5 to 10 seconds, or as long as your loop. If your effect answers typing or moving through results, do that in the recording. Then make an animated WebP 760 pixels wide, under 2 MB:
 
 ```
 ffmpeg -i recording.mp4 -vf "fps=20,scale=760:-2" -c:v libwebp_anim -q:v 70 -loop 0 -an preview.webp
 ```
 
-Crop the recording to the window first. If it's too big, lower `-q:v` or the frame rate. The check accepts up to 3 MB.
+Crop the recording close first, keeping everything the theme draws around the window. If it's too big, lower `-q:v` or the frame rate. The check accepts up to 3 MB.
 
 ## Effects
 
@@ -83,7 +112,7 @@ A check runs on every pull request. It makes sure the theme is one Pathbeam read
 - every value is one Pathbeam allows (text size 80–150%, window width 640–1400, border 0–6 in steps of 0.5, picture dimming 0–90 and blur 0–40);
 - each picture is a PNG, JPEG, GIF or BMP under 10 MB, or an MP4 video under 12 MB and no bigger than 1920×1080, inside the file (the whole file under 64 MB);
 - the font comes with Windows, or `info.json` links to a free download, and there are no font files;
-- the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 3 MB, for a theme with a video or an effect of its own.
+- the screenshot and `info.json` are there, and a `preview.webp` is an animated WebP at least 600 pixels wide and under 3 MB, for a theme with a video or an effect.
 
 It also notes anything bigger than "Keep it small" suggests. Notes don't stop a theme being added.
 

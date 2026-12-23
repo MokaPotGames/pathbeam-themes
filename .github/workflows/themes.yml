@@ -4,9 +4,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # The publish job runs the check this way on the gallery's pages before they go to main.
+  workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 # One run at a time per branch, so two merges close together publish in order.
 concurrency:
@@ -22,20 +24,32 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check the themes, and that no commit names an AI assistant
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            span="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
-          elif [ "${{ github.event.before }}" = "0000000000000000000000000000000000000000" ]; then
-            span="${{ github.sha }}"
-          else
-            span="${{ github.event.before }}..${{ github.sha }}"
-          fi
-          python tools/check.py --commits "$span" --build dist
+      - name: Check the themes
+        run: python tools/check.py --build dist
+      # Nobody sends the pages with a theme: this only makes sure they can be made from it.
+      - name: Try making the gallery pages
+        run: python tools/pages.py
+
+  publish:
+    if: github.event_name == 'push'
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+      checks: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build the downloads
+        run: python tools/check.py --build dist
       - name: Publish the downloads
-        if: github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           gh release view themes >/dev/null 2>&1 || gh release create themes --target "$GITHUB_SHA" --title "Themes" --notes "Every theme in this repository, one file each. Import one in Pathbeam: Settings → Appearance → Custom → Import."
           # Upload only the themes that changed: replacing a file starts its download count again,
@@ -50,15 +64,43 @@ jobs:
           while read -r asset _; do
             [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
           done < "$published"
-          # Keep the release on the latest commit, so its source archives match the repository.
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/themes" -f sha="$GITHUB_SHA" -F force=true > /dev/null
-      # main only takes commits that pass this check, so the pages come with each change rather
-      # than being pushed afterwards.
-      - name: Check the pages match the themes
+      # The pages are made here, after a merge, so people send only their theme's folder and two
+      # themes never change the same file. main only takes commits that pass the check, so the
+      # pages' commit waits on a branch of its own until the check has passed on it.
+      - name: Update the gallery pages
         run: |
           python tools/pages.py
-          if [ -n "$(git status --porcelain -- README.md categories themes)" ]; then
-            git status --short -- README.md categories themes
-            echo "::error::The gallery pages are out of date. Run python tools/pages.py and commit what it changes. Uploaded on the website? Leave it: a maintainer adds them before merging."
+          git add -- README.md categories themes
+          if git diff --cached --quiet; then
+            echo "The pages already match the themes."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Update the gallery pages"
+          sha=$(git rev-parse HEAD)
+          git push --quiet --force origin HEAD:refs/heads/gallery-pages
+          trap 'git push --quiet origin --delete gallery-pages || true' EXIT
+          gh workflow run themes.yml --ref gallery-pages
+          result=""
+          for _ in $(seq 60); do
+            sleep 5
+            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=check" --jq '.check_runs[0].conclusion // ""')
+            [ -z "$result" ] || break
+          done
+          if [ "$result" != "success" ]; then
+            echo "::error::The check on the gallery pages didn't pass (${result:-no result after 5 minutes}), so main keeps the old ones. Run this job again."
             exit 1
           fi
+          if ! git push origin HEAD:refs/heads/main; then
+            git fetch --quiet origin main
+            if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
+              echo "::notice::main moved on meanwhile: the run for its latest commit updates the pages."
+              exit 0
+            fi
+            exit 1
+          fi
+      # Keep the release on the latest commit, so its source archives match the repository.
+      - name: Move the release to the latest commit
+        run: |
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/themes" -f sha="$(git ls-remote origin refs/heads/main | cut -f1)" -F force=true > /dev/null

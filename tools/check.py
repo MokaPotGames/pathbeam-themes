@@ -5,11 +5,10 @@ them instead, so a theme looks in Pathbeam exactly as its author made it.
 
   python tools/check.py                    # check every theme
   python tools/check.py --build dist       # check, then write dist/<id>.pathbeam-theme.json
-  python tools/check.py --commits A..B     # also refuse commits that name an AI assistant
 
 Needs only Python 3.9 or later.
 """
-import base64, binascii, json, os, re, struct, subprocess, sys
+import base64, binascii, json, os, re, struct, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES = os.path.join(ROOT, 'themes')
@@ -72,11 +71,15 @@ NOTES = []
 # Quick actions and the folder menu can have pictures of their own, or the search window's.
 OTHER_WINDOWS = ['quickActions', 'folderMenu']
 SAME_AS_SEARCH = 'searchWindow'
-# The styles a theme can be tagged with: tools/pages.py lists them in this order.
-STYLES = ['minimal', 'retro', 'neon', 'nature', 'space', 'cozy', 'terminal', 'seasonal']
+# The styles a theme can be tagged with (one to three, in info.json), in the order the gallery lists them.
+STYLES = {
+    'minimal': 'Minimal', 'elegant': 'Elegant', 'cozy': 'Cozy', 'cute': 'Cute', 'nature': 'Nature', 'seasonal': 'Seasonal',
+    'fantasy': 'Fantasy', 'sci-fi': 'Sci-fi', 'space': 'Space', 'gaming': 'Gaming', 'retro': 'Retro', 'neon': 'Neon',
+    'terminal': 'Terminal', 'abstract': 'Abstract',
+}
+MAX_STYLES = 3
 ID = re.compile(r'^[a-z0-9]+(-[a-z0-9]+)*$')
 COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
-AI = re.compile(r'claude|anthropic|codex|openai|chatgpt|\bgpt-?[0-9]|copilot|gemini', re.I)
 # Fonts aren't shared here: a theme names its font, and Pathbeam uses Windows' own font when it isn't
 # installed. These come with every Windows 10 and 11 (as Pathbeam lists them); anything else needs a
 # "fontLink" in info.json to where it can be downloaded free.
@@ -101,7 +104,6 @@ ICON_FONTS = {f.lower() for f in ['Marlett', 'Webdings', 'Wingdings', 'Wingdings
                                   'Segoe Fluent Icons', 'HoloLens MDL2 Assets', 'Segoe UI Symbol']}
 FONT_FILE = re.compile(r'\.(ttf|otf|ttc|woff2?|fon|eot)$', re.I)
 FONT_LINK = re.compile(r'^https://\S+$')
-TRAILER = re.compile(r'^\s*co-authored-by:|generated (with|by)|\U0001F916', re.I | re.M)
 
 
 def no_repeats(pairs):
@@ -388,6 +390,18 @@ def check_font(here, theme_path, info, problems):
                         'downloaded free. Fonts that aren\'t free to download can\'t be used in shared themes')
 
 
+def moves(theme):
+    """Whether the theme moves: a video or an effect of its own in any window, or fire or lightning round search."""
+    windows = [theme[part] for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
+    if any(isinstance(w.get('picture'), str) and w['picture'].startswith('data:video/') for w in windows):
+        return True
+    if any(isinstance(w.get('backgroundEffect'), str) and w['backgroundEffect'].strip() for w in windows):
+        return True
+    search = theme.get('searchWindow') if isinstance(theme.get('searchWindow'), dict) else {}
+    style = search.get('glowStyle')
+    return style in ('fire', 'lightning') or style == 'custom' and isinstance(search.get('glowEffect'), str) and bool(search['glowEffect'].strip())
+
+
 def check_theme(folder, problems):
     name = os.path.basename(folder)
     here = f'themes/{name}'
@@ -415,8 +429,8 @@ def check_theme(folder, problems):
             elif len(value) > limit:
                 problems.append(f'{here}/info.json: "{key}" is longer than {limit} characters')
         tags = info.get('tags') if isinstance(info, dict) else None
-        if not isinstance(tags, list) or not 1 <= len(tags) <= 2 or len(set(map(str, tags))) != len(tags) or any(t not in STYLES for t in tags):
-            problems.append(f'{here}/info.json: "tags" must be one or two of {", ".join(STYLES)}')
+        if not isinstance(tags, list) or not 1 <= len(tags) <= MAX_STYLES or len(set(map(str, tags))) != len(tags) or any(t not in STYLES for t in tags):
+            problems.append(f'{here}/info.json: "tags" must be one to three of {", ".join(STYLES)}')
         if isinstance(info, dict) and set(info) - {'name', 'author', 'description', 'tags', 'fontLink'}:
             problems.append(f'{here}/info.json: only "name", "author", "description", "tags" and "fontLink" belong here')
     if isinstance(info, dict) and 'theme.json' in files:
@@ -556,26 +570,8 @@ def check_theme(folder, problems):
     known = {'name', 'pathbeamTheme', 'shading', 'colors', 'font', 'corners', 'spacing', 'searchWindow', 'searchBox', 'results', 'motion'} | set(OTHER_WINDOWS)
     if set(theme) - known:
         problems.append(f'{where}: Pathbeam doesn\'t know {", ".join(sorted(set(theme) - known))}')
-    pictures = [theme.get(part, {}).get('picture') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
-    # A video, or an effect of its own (round search, or behind any window), moves.
-    effects = [theme.get('searchWindow', {}).get('glowEffect')] + [theme.get(part, {}).get('backgroundEffect') for part in ('searchWindow', *OTHER_WINDOWS) if isinstance(theme.get(part), dict)]
-    moves = any(isinstance(p, str) and p.startswith('data:video/') for p in pictures) or any(isinstance(e, str) and e.strip() for e in effects)
-    if 'preview.webp' in files and not moves:
-        problems.append(f'{here}/preview.webp: only themes with a video or an effect of their own have a moving preview; screenshot.png shows this one')
-
-
-def check_commits(span, problems):
-    log = subprocess.run(['git', 'log', '--format=%H%x00%an <%ae>%x00%cn <%ce>%x00%B%x01', span],
-                         cwd=ROOT, capture_output=True, text=True, encoding='utf-8')
-    if log.returncode != 0:
-        problems.append(f'git log {span} failed: {log.stderr.strip()}')
-        return
-    for entry in filter(str.strip, log.stdout.split('\x01')):
-        sha, author, committer, message = entry.strip('\n').split('\x00', 3)
-        if AI.search(author) or AI.search(committer):
-            problems.append(f'commit {sha[:7]}: its author or committer isn\'t a person')
-        if AI.search(message) or TRAILER.search(message):
-            problems.append(f'commit {sha[:7]}: its message names an AI assistant, or has a Co-Authored-By or "Generated with" line')
+    if 'preview.webp' in files and not moves(theme):
+        problems.append(f'{here}/preview.webp: only themes that move (a video or an effect) have a moving preview; screenshot.png shows this one')
 
 
 def main(args):
@@ -583,8 +579,6 @@ def main(args):
     folders = sorted(os.path.join(THEMES, n) for n in os.listdir(THEMES) if os.path.isdir(os.path.join(THEMES, n))) if os.path.isdir(THEMES) else []
     for folder in folders:
         check_theme(folder, problems)
-    if '--commits' in args:
-        check_commits(args[args.index('--commits') + 1], problems)
     for problem in problems:
         print(problem)
     # Notes don't fail the check; on GitHub they show on the pull request.

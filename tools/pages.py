@@ -1,6 +1,6 @@
 """Writes the repository's pages from the themes: README.md (the newest themes and the categories),
-categories/<name>.md, and themes/<id>/README.md. Nobody edits these by hand: run this and commit
-what it changes along with the theme. The workflow's check fails while they're out of date.
+categories/<name>.md, and themes/<id>/README.md. Nobody edits these by hand, and themes are
+shared without them: the workflow runs this and commits what it changes after each merge.
 
   python tools/pages.py
 
@@ -13,13 +13,8 @@ THEMES = os.path.join(ROOT, 'themes')
 REPO = 'https://github.com/MokaPotGames/pathbeam-themes'
 DOWNLOAD = REPO + '/releases/download/themes/{}.pathbeam-theme.json'
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from check import FORMATS, WINDOWS_11_FONTS  # noqa: E402
-# The styles a theme can be tagged with (one or two, in info.json), in the order they're listed.
-# "Animated" isn't chosen: a theme is in it when any of its pictures is a video.
-STYLES = {
-    'minimal': 'Minimal', 'retro': 'Retro', 'neon': 'Neon', 'nature': 'Nature', 'space': 'Space',
-    'cozy': 'Cozy', 'terminal': 'Terminal', 'seasonal': 'Seasonal',
-}
+from check import FORMATS, STYLES, WINDOWS_11_FONTS, moves  # noqa: E402
+# "Animated" isn't a style people choose: a theme that moves is in it (see moves in check.py).
 NEWEST = 6
 COLUMNS = 3
 
@@ -30,12 +25,6 @@ def added(theme_id):
                          cwd=ROOT, capture_output=True, text=True)
     dates = out.stdout.split()
     return dates[0] if out.returncode == 0 and dates else datetime.date.today().isoformat()
-
-
-def animated(theme):
-    pictures = [theme.get('searchWindow', {}).get('picture', '')]
-    pictures += [theme.get(part, {}).get('picture', '') for part in ('quickActions', 'folderMenu')]
-    return any(isinstance(p, str) and p.startswith('data:video/') for p in pictures)
 
 
 def load():
@@ -50,7 +39,7 @@ def load():
             theme = json.load(f)
         themes.append({
             'id': theme_id, 'name': info['name'], 'author': info['author'], 'description': info['description'],
-            'tags': [t for t in info.get('tags', []) if t in STYLES] + (['animated'] if animated(theme) else []),
+            'tags': [t for t in info.get('tags', []) if t in STYLES] + (['animated'] if moves(theme) else []),
             'shading': theme.get('shading', 'light'), 'added': added(theme_id),
             # The font it names, and where to get it when it doesn't come with Windows.
             'font': (theme.get('font') or {}).get('family'), 'fontLink': info.get('fontLink'),
