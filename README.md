@@ -14,7 +14,7 @@ Every theme is free to use, make and share from Pathbeam 1.3.0. In earlier versi
 
 ## Browse
 
-**By style:** [Minimal](categories/minimal.md) (2) · [Retro](categories/retro.md) (3) · [Neon](categories/neon.md) (2) · [Nature](categories/nature.md) (3) · [Space](categories/space.md) (2) · [Cozy](categories/cozy.md) (2) · [Terminal](categories/terminal.md) (1) · [Animated](categories/animated.md) (6)
+**By style:** [Minimal](categories/minimal.md) (2) · [Cozy](categories/cozy.md) (2) · [Nature](categories/nature.md) (3) · [Fantasy](categories/fantasy.md) (1) · [Sci-fi](categories/sci-fi.md) (2) · [Space](categories/space.md) (2) · [Retro](categories/retro.md) (3) · [Neon](categories/neon.md) (2) · [Terminal](categories/terminal.md) (1) · [Animated](categories/animated.md) (8)
 
 **By shading:** [Dark](categories/dark.md) (7) · [Light](categories/light.md) (2)
 
@@ -24,9 +24,9 @@ Every theme is free to use, make and share from Pathbeam 1.3.0. In earlier versi
 
 <table>
 <tr>
-<td width="33%" valign="top"><a href="themes/still-water"><img src="themes/still-water/preview.webp" width="100%" alt="Still Water"></a><br><b><a href="themes/still-water">Still Water</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/still-water.pathbeam-theme.json">Download</a> <sub>0.1 MB</sub></td>
+<td width="33%" valign="top"><a href="themes/still-water"><img src="themes/still-water/preview.webp" width="100%" alt="Still Water"></a><br><b><a href="themes/still-water">Still Water</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/still-water.pathbeam-theme.json">Download</a> <sub>0.1 MB</sub></td>
 <td width="33%" valign="top"><a href="themes/aurora"><img src="themes/aurora/preview.webp" width="100%" alt="Aurora"></a><br><b><a href="themes/aurora">Aurora</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/aurora.pathbeam-theme.json">Download</a> <sub>1.2 MB</sub></td>
-<td width="33%" valign="top"><a href="themes/event-horizon"><img src="themes/event-horizon/preview.webp" width="100%" alt="Event Horizon"></a><br><b><a href="themes/event-horizon">Event Horizon</a></b><br><sub>by Pathbeam · Dark</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json">Download</a> <sub>0.2 MB</sub></td>
+<td width="33%" valign="top"><a href="themes/event-horizon"><img src="themes/event-horizon/preview.webp" width="100%" alt="Event Horizon"></a><br><b><a href="themes/event-horizon">Event Horizon</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/event-horizon.pathbeam-theme.json">Download</a> <sub>0.2 MB</sub></td>
 </tr>
 <tr>
 <td width="33%" valign="top"><a href="themes/forge"><img src="themes/forge/preview.webp" width="100%" alt="Forge"></a><br><b><a href="themes/forge">Forge</a></b><br><sub>by Pathbeam · Dark · Animated</sub><br><a href="https://github.com/MokaPotGames/pathbeam-themes/releases/download/themes/forge.pathbeam-theme.json">Download</a> <sub>2.7 MB</sub></td>

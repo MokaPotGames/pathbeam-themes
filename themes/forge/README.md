@@ -10,4 +10,4 @@ Molten orange, Trebuchet MS and a thick glowing border over embers.
 
 Font: **Trebuchet MS**, which comes with Windows.
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Cozy](../../categories/cozy.md) · [Animated](../../categories/animated.md) · Added 2026-12-07
+By Pathbeam · [Dark](../../categories/dark.md) · [Fantasy](../../categories/fantasy.md) · [Cozy](../../categories/cozy.md) · [Animated](../../categories/animated.md) · Added 2026-12-07

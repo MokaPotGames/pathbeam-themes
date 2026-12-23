@@ -10,4 +10,4 @@ A shader example: your screen seen through water, with ripples from typing, movi
 
 Font: **Segoe UI**, which comes with Windows.
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Nature](../../categories/nature.md) · [Minimal](../../categories/minimal.md) · Added 2026-12-13
+By Pathbeam · [Dark](../../categories/dark.md) · [Nature](../../categories/nature.md) · [Minimal](../../categories/minimal.md) · [Animated](../../categories/animated.md) · Added 2026-12-13

@@ -10,4 +10,4 @@ Violet, an extra-wide window with no border, outlined selection and a black hole
 
 Font: **Segoe UI Variable Text**, which comes with Windows 11 (Windows 10 shows Segoe UI).
 
-By Pathbeam · [Dark](../../categories/dark.md) · [Space](../../categories/space.md) · Added 2026-12-07
+By Pathbeam · [Dark](../../categories/dark.md) · [Space](../../categories/space.md) · [Sci-fi](../../categories/sci-fi.md) · [Animated](../../categories/animated.md) · Added 2026-12-07
