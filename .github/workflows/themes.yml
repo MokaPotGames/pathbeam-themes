@@ -4,8 +4,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  # The publish job runs the check this way on the gallery's pages before they go to main.
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -36,8 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      actions: write
-      checks: read
+      statuses: write
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -65,8 +62,9 @@ jobs:
             [ -f "dist/$asset" ] || gh release delete-asset themes "$asset" --yes
           done < "$published"
       # The pages are made here, after a merge, so people send only their theme's folder and two
-      # themes never change the same file. main only takes commits that pass the check, so the
-      # pages' commit waits on a branch of its own until the check has passed on it.
+      # themes never change the same file. main only takes commits that pass the check, so it
+      # runs on the pages' commit too, and its pass is recorded there: GitHub starts no run of its own
+      # for a commit made here.
       - name: Update the gallery pages
         run: |
           python tools/pages.py
@@ -78,20 +76,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit --quiet -m "Update the gallery pages"
-          sha=$(git rev-parse HEAD)
+          python tools/check.py
+          # The commit has to be on GitHub before anything can be recorded on it.
           git push --quiet --force origin HEAD:refs/heads/gallery-pages
           trap 'git push --quiet origin --delete gallery-pages || true' EXIT
-          gh workflow run themes.yml --ref gallery-pages
-          result=""
-          for _ in $(seq 60); do
-            sleep 5
-            result=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha/check-runs?check_name=check" --jq '.check_runs[0].conclusion // ""')
-            [ -z "$result" ] || break
-          done
-          if [ "$result" != "success" ]; then
-            echo "::error::The check on the gallery pages didn't pass (${result:-no result after 5 minutes}), so main keeps the old ones. Run this job again."
-            exit 1
-          fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$(git rev-parse HEAD)" -f state=success -f context=check \
+            -f description="The themes and the pages made from them pass" \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
           if ! git push origin HEAD:refs/heads/main; then
             git fetch --quiet origin main
             if [ "$(git rev-parse origin/main)" != "$GITHUB_SHA" ]; then
