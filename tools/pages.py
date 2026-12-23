@@ -129,7 +129,7 @@ Community themes for [Pathbeam](https://pathbeam.app), the search bar for Window
 2. In Pathbeam, open **Settings → Appearance → Custom** and choose **Import…** beside **My themes**. Or put the file in the themes folder (**Open themes folder**).
 3. Switch between your themes there, or type `> theme` in Pathbeam's search.
 
-Using a custom theme needs [Pathbeam Pro](https://pathbeam.app/pro/); making and sharing one doesn't. Pathbeam itself is at [MokaPotGames/Pathbeam](https://github.com/MokaPotGames/Pathbeam).
+Every theme is free to use, make and share from Pathbeam 1.3.0. In earlier versions, using a custom theme needs [Pathbeam Pro](https://pathbeam.app/pro/). Pathbeam itself is at [MokaPotGames/Pathbeam](https://github.com/MokaPotGames/Pathbeam).
 
 ## Browse
 
